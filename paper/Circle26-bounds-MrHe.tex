@@ -1,0 +1,419 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amssymb,pict2e,url}
+\usepackage[a4paper,textwidth=148mm,textheight=225mm,centering]{geometry}
+\setlength{\emergencystretch}{1.5em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\score}{\mathcal S}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\title[Bounds for the sum of 26 disk radii]{A power-diagram bound for the sum of 26 disk radii in a square}
+\author[Mr.He]{Mr.He}
+\makeatletter
+\renewcommand{\@setauthors}{%
+  \begin{center}
+  \small\authors\par\smallskip
+  \footnotesize PhD Candidate, Department of Chemistry, Fudan University
+  \end{center}}
+\makeatother
+\date{November 30, 2026}
+\keywords{Disk packing, power diagram, sum of radii, computer-assisted proof}
+\begin{document}
+\begin{abstract}
+Let \(S_{26}\) be the supremum of the sum of the radii of 26 disks with disjoint interiors in the unit square. We obtain
+\[
+  2.63598308491760778318 \le S_{26} \le 40536309/15200000.
+\]
+The upper bound follows by refining the single power-cell count class that limited an earlier certificate. Shared turning angles at interior vertices and the four wall lengths couple the estimates for adjacent cells. For the lower bound we give an exact rational packing. Its radius sum exceeds that of a published rational witness by about \(2.6\times10^{-74}\). We prove that the two associated certified contact roots are congruent. The geometric classification and local inequalities use a computer-assisted proof; a Lean certificate checks the rational packing and the final finite table of bounds.
+\end{abstract}
+\maketitle
+
+\section{The packing problem and the bounds}
+\begin{definition}
+Let \(Q=[0,1]^2\). A packing is a labelled family of closed disks
+\(D_i=\{p\in\R^2:\norm{p-c_i}_2\le r_i\}\), \(1\le i\le 26\), with
+\(r_i>0\), \(D_i\subset Q\), and pairwise disjoint interiors. Tangencies are allowed.
+Write \(\score(z)=\sum_i r_i\) for the score of the packing
+\(z=(c_i,r_i)_{i=1}^{26}\), and \(S_{26}=\sup_z\score(z)\).
+\end{definition}
+
+A single packing bounds \(S_{26}\) from below. An upper bound must hold for all choices of the 78 real coordinates. Agarwal \cite[Proposition 2.1 and Theorem 3.1]{agarwal} gave an exact rational packing and proved the global estimate
+\[
+ S_{26}\le \sqrt{2577/2500+11/\sqrt3}=2.716919756099889\ldots .
+\]
+We use the same power-diagram framework. The refinement here retains information that is lost when the area of each cell is estimated independently: adjacent cells share a vertex, and their boundary segments must tile each wall.
+
+\begin{theorem}\label{thm:main}
+Let \(L\) be the exact sum of the radii in \file{project_witness.csv} in the accompanying certificate \cite{supp}, and put \(U=40536309/15200000\). Then
+\begin{equation}\label{eq:bounds}
+ 2.63598308491760778318 < L \le S_{26}\le U .
+\end{equation}
+The width \(U-L\) is strictly between \(0.03087934929291853\) and \(0.03087934929291854\).
+\end{theorem}
+
+The lower endpoint is proved in Proposition~\ref{prop:witness}; the upper endpoint and the width are proved at the end of Section~\ref{sec:upper}. Section~\ref{sec:root} identifies the exact local maximizer underlying the finite-decimal witnesses. Whether its score equals \(S_{26}\) remains open.
+
+\section{An exact lower certificate}
+\begin{lemma}\label{lem:integer}
+Fix a positive integer \(M\). Integers \(X_i,Y_i,R_i\), with \(R_i>0\), describe a packing with centers \((X_i/M,Y_i/M)\) and radii \(R_i/M\) if and only if
+\begin{align}
+ R_i&\le \min\{X_i,Y_i,M-X_i,M-Y_i\} &&(1\le i\le26), \label{eq:walls}\\
+ (R_i+R_j)^2&\le(X_i-X_j)^2+(Y_i-Y_j)^2 &&(1\le i<j\le26).\label{eq:pairs}
+\end{align}
+\end{lemma}
+\begin{proof}
+The distances from a center to the four supporting lines of \(Q\) give \eqref{eq:walls} after multiplication by \(M\). Two open disks intersect precisely when the distance between their centers is less than the sum of their radii. Both sides of the corresponding weak inequality are nonnegative, so squaring and clearing \(M^2\) gives \eqref{eq:pairs}.
+\end{proof}
+
+\begin{proposition}\label{prop:witness}
+The rational witness in Theorem~\ref{thm:main} is feasible. If \(L_A\) is the rational score in \cite[Proposition 2.1]{agarwal} and \(L_G\) is the score of the zero-tolerance file \file{exact.csv} in \cite{gother}, then
+\[
+ 2.6004\,10^{-47}<L-L_A<2.6005\,10^{-47},\qquad
+ 2.60\,10^{-74}<L-L_G<2.61\,10^{-74}.
+\]
+\end{proposition}
+\begin{proof}
+Take \(M=10^{1536}\). Reading the decimal strings as integers over \(M\) gives 26 positive radii. The finite verification in \file{Circle26.lean} checks \eqref{eq:walls} at all 104 incidences and \eqref{eq:pairs} for all 325 unordered pairs. Lemma~\ref{lem:integer} now gives feasibility. The exact numerator of \(L=\sum_i R_i/M\) is recorded in the declaration \file{witness_sum}. Summing the public CSV over the rationals gives \(L_G\). Subtracting \(L_G\) and the 50-place value of \(L_A\) from \(L\), and cross-multiplying by the positive denominators, gives the stated intervals. The inputs and comparison procedure are specified in Appendix~\ref{sec:replay}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1.15pt}\begin{picture}(100,100)
+\linethickness{0.4pt}\put(0,0){\framebox(100,100){}}
+% Coordinates and diameters are rounded for the figure only.
+\put(76.029,76.367){\circle{13.836}}
+\put(24.065,76.296){\circle{13.888}}
+\put(50.272,7.886){\circle{15.772}}
+\put(91.536,8.464){\circle{16.928}}
+\put(8.493,8.493){\circle{16.985}}
+\put(68.688,90.761){\circle{18.478}}
+\put(31.406,90.741){\circle{18.518}}
+\put(50.057,90.607){\circle{18.785}}
+\put(90.427,68.326){\circle{19.146}}
+\put(59.664,74.242){\circle{19.168}}
+\put(40.478,74.205){\circle{19.204}}
+\put(9.615,68.208){\circle{19.230}}
+\put(72.837,59.763){\circle{19.980}}
+\put(27.309,59.604){\circle{20.120}}
+\put(89.694,48.460){\circle{20.612}}
+\put(10.347,48.260){\circle{20.693}}
+\put(10.518,27.395){\circle{21.037}}
+\put(89.321,27.478){\circle{21.358}}
+\put(88.922,88.922){\circle{22.156}}
+\put(11.116,88.884){\circle{22.231}}
+\put(70.525,38.692){\circle{22.415}}
+\put(29.739,38.167){\circle{23.030}}
+\put(50.447,27.534){\circle{23.526}}
+\put(70.539,13.022){\circle{26.044}}
+\put(29.769,13.326){\circle{26.652}}
+\put(50.133,52.996){\circle{27.402}}
+\end{picture}
+\caption{The lower-bound witness, drawn from its rational coordinates.}
+\label{fig:packing}
+\end{figure}
+
+The Packomania table gives \(2.635983084919\) for \(n=26\) \cite{packomania}. Taken as exact numbers, the published decimals violate 38 of \eqref{eq:walls}--\eqref{eq:pairs} after translating each center by \((1/2,1/2)\). For example, in the original file numbering the squared center distance for disks 1 and 10 minus their squared radius sum is \(-165224462823/10^{24}\). Thus the displayed sum cannot be used as a zero-tolerance lower bound on the strength of those coordinates alone.
+
+\section{A global upper bound from the power diagram}\label{sec:upper}
+\begin{definition}
+For a packing \(z\), put \(\pi_i(p)=\norm{p-c_i}_2^2-r_i^2\). The clipped power cell \(P_i\) consists of the points \(p\in Q\) satisfying \(\pi_i(p)\le\pi_j(p)\) for every \(j\). Write \(A_i=|P_i|\), and let \(\ell_{ij}\) be the length of \(P_i\) on wall \(j\), \(1\le j\le4\). A cell is \emph{spanning} if it meets opposite walls.
+\end{definition}
+
+\begin{lemma}\label{lem:classes}
+Each \(P_i\) is a convex polygon containing \(D_i\). In a generic diagram without a spanning cell there are four distinct corner cells. If \(i,s,d\) count the remaining cells meeting respectively zero, one, or two walls, then \(i+s+d=22\). The catalogue of nonnegative count triples has 276 entries. A uniform upper bound for all generic packings also holds for every feasible packing.
+\end{lemma}
+\begin{proof}
+Each difference \(\pi_i-\pi_j\) is affine, so clipping the corresponding half-planes by \(Q\) gives convex polygons. On \(D_i\), \(\pi_i\le0\) and \(\pi_j\ge0\) for \(j\ne i\), by disjointness of interiors. Each corner in generic position has a unique owner. Any cell containing two corners meets opposite walls; the four owners are therefore distinct in the nonspanning case. A remaining cell can meet at most two walls, and those must be adjacent. There are \(\binom{24}{2}=276\) nonnegative solutions of the count equation. This enumerates the possible indices; some indices may be unrealizable.
+
+For the limit assertion, first multiply all radii by \(1-\varepsilon\), \(0<\varepsilon<1\). Both the wall and pair constraints then have strict slack. Within that slack choose centers with distinct first and second coordinates and with no collinear triple; these requirements exclude finitely many lines and determinant zero sets. No bisector is then parallel to a wall, and two bisectors from a triple of sites have independent normals. For these centers choose the squared radii successively in small open intervals about their shrunken values. A two-site tie at a prescribed corner excludes one value of the later weight. For a triple tie on a wall, the earlier bisector meets that wall at one point; its power fixes the third weight. For an interior fourfold tie the first three sites determine a single equal-power point and hence at most one fourth weight. Finitely many forbidden values can be avoided, while preserving positive radii and feasibility. These are the genericity properties used below. Letting the perturbations and \(\varepsilon\) tend to zero transfers a uniform bound to the original diagram, regardless of changes in its incidence structure.
+
+\end{proof}
+
+\begin{lemma}[Combination of cell inequalities]\label{lem:sum}
+Suppose \(h>0\) and, on a fixed class of diagrams, real numbers \(w_j,b_i\) give the cell inequalities
+\[
+ 2hr_i-h^2 A_i+h\sum_{j=1}^4 w_j\ell_{ij}+e_i\le b_i ,
+ \qquad \sum_i e_i=0 .
+\]
+Every packing in that class satisfies
+\begin{equation}\label{eq:cellbound}
+ \score(z)\le\frac{h^2-h\sum_j w_j+\sum_i b_i}{2h}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The cells tile the square, so \(\sum_i A_i=1\) and \(\sum_i\ell_{ij}=1\) for each wall. Sum the local inequalities, use these identities, and divide by \(2h\).
+\end{proof}
+
+Here the terms \(e_i\) retain angle information. Write an exterior turn as a fraction \(x\) of \(2\pi\). At an interior triple vertex the three interior angles sum to \(2\pi\), so the three exterior turns sum to \(1/2\). The contributions \(a_v(x-1/6)\), with the same \(a_v\) for each cell at that vertex, sum to zero. The two exterior turns at a noncorner wall junction also sum to \(1/2\); there the corresponding terms are \(a_v(x-1/4)\). Each incidence can tighten a local inequality while preserving the cancellation in Lemma~\ref{lem:sum}.
+
+\subsection{Local verification with signed angle weights}
+We give the reduction for the three cell types appearing in the 39 refined triangulations: an interior cell, a cell on one wall, and a cell owning a corner. Fix a scale \(H>0\). A marked wall segment has length \(\ell_j\le1\) and price \(w_j\ge0\); also \(0\le r\le1/2\). Let \(c=1\) for a corner owner and \(c=0\) otherwise. The fixed square-corner turn is omitted from the list of variable exterior turns \(x_t\), so \(\sum_t x_t=1-c/4\). The angular charge is
+\[
+ e=\sum_t p_t x_t-o,\qquad
+ o=\tfrac14\sum_{\rm wall\ ends}p_t+\tfrac16\sum_{\rm interior\ vertices}p_t .
+\]
+The quantity to be bounded by a rational intercept \(b\) is
+\begin{equation}\label{eq:local}
+ F_H=2Hr-H^2A+H\sum_j w_j\ell_j+e .
+\end{equation}
+
+\begin{lemma}[Reduction by support lines]\label{lem:extreme}
+For fixed ordered normals and angle labels it suffices to bound \eqref{eq:local} for tangential polygons and for the following boundary cases: \(r=0\), \(r=1/2\), a unit wall segment, or a zero edge. For an interior cell the tangential polygon alone suffices at fixed positive radius.
+\end{lemma}
+\begin{proof}
+Place the disk center at the origin. If \(n_t\) are the outward normals and \(d_t\) their support numbers, the intersections of successive support lines depend linearly on \(d\). The signed edge lengths \(L_t(d)\) are therefore linear. When all \(L_t\ge0\) these intersections form the boundary of \(P(d)=\{x:n_t\cdot x\le d_t\}\), allowing repeated vertices. Indeed, the projection of the ordered edge walk on any one outward normal first decreases and then increases back to its supporting line. We use distinct successive normals with gaps in \((0,\pi)\); zero lengths are admitted by closure.
+
+Fix the value of \(G=2r+\sum_j w_j L_j\) at the cell under consideration. Intersect this affine hyperplane with \(d_t\ge r,\ L_t\ge0,\ 0\le r\le1/2\), and \(L_j\le1\) at each wall. These inequalities define a pointed polyhedron. A recession direction has zero radius component and nonnegative support components, so it can only enlarge \(P\). At a convex combination of support vectors, the new polygon contains the corresponding Minkowski combination of the old polygons. By the planar Brunn--Minkowski inequality its square-root area is at least the corresponding average. The vertex-plus-recession representation of the polyhedron now gives a vertex of area at most the original area. Both \(G\) and the labelled angular charge are fixed along this comparison.
+
+Outside the listed boundary cases, the hyperplane for \(G\) and the \(m\) inequalities \(d_t\ge r\) are the only possible active constraints on \(m+1\) variables. Full rank at a vertex forces \(d_t=r\) for all \(t\). For an interior cell one can directly move all lines to distance \(r\) at fixed normals: its angular charge is unchanged and its area can only decrease.
+\end{proof}
+
+\begin{lemma}[Boundary cases with labelled turns]\label{lem:zero}
+For each refined certificate the boundary cases of Lemma~\ref{lem:extreme} are bounded by the tests in \file{circle26_face_bound.py}, function \file{certify}. In particular it suffices, when a nonwall edge collapses, to use a certificate with only wall-end angle weights and one fewer side.
+\end{lemma}
+\begin{proof}
+On a wall cell subtract \(k=\max_{\rm ordinary}p_t\) from every variable angle coefficient (take \(k=0\) if the ordinary list is empty). Replace \(o\) by \(o'=o-k(1-c/4)\). This leaves \(e\) unchanged. The ordinary coefficients are now nonpositive; the checker requires both wall-end coefficients \(a,b'\) to be nonnegative, and requires \(a=b'\) for a corner. The angular charge is at most
+\[
+ E_0=\tfrac12\sum_t(p_t-k)_+-o',
+\]
+with the additional bound \(3a/4-o'\) at a corner. For an interior cell use the same first estimate with \(k=0\). Below, \(E_0\) denotes the smaller available bound.
+
+For \(r=1/2\), \(A\ge\pi/4\), so \(H-H^2\pi/4+H\sum_j w_j+E_0\) suffices. Write \(w=\max_jw_j\), taking \(w=0\) for an interior cell. A wall of length \(\ell\) gives \(A\ge r\ell\) by the triangle from that segment to the farthest point of the disk. At a corner the triangle of the two wall segments gives \(A\ge\ell_1\ell_2/2\ge(\ell_1+\ell_2-1)/2\). These area inequalities hold in the enlarged support-line domain as well. For \(r=0\) they bound the geometric part by \(Hw\) on a wall cell, since the checker requires \(H\ge2+2w\). For a full wall \(A\ge r\); if a second wall of length \(s\) exists, also \(2A\ge s\). Thus \(H^2 A\ge2Hr+Hws\), and the geometric part again is at most \(Hw\). The tests require \(Hw+E_0\le b\) on wall cells. On an interior cell of zero radius the angular bound alone suffices.
+
+For a zero edge at positive radius, first drop the nonpositive ordinary penalties. On deleting a nonwall edge, its two turns merge. A surviving wall-end turn can only increase; the nonnegative weights make the resulting wall-end expression an upper bound. The checker invokes the lower-degree single-wall or corner bound with the same end weights and the constant \(-o'\). With several zero edges, remove a nonwall one first whenever possible, and apply the lower-degree bound, which permits further degeneracy. The positive-radius case has at least three surviving sides. If the single marked wall vanishes, its end turns \(x,y\) merge into \(x+y\), and \(ax+b'y\le\max(a,b')(x+y)\). The resulting bound is an interior-polygon estimate with one marked turn. If one wall of a corner vanishes, a right-angle turn \(1/4\) is absorbed by the adjacent end of the surviving wall. The new weighted sum has increased by exactly \(a/4\); one subtracts \(a/4\) when passing back to the corner score. The test therefore permits a cap larger by \(a/4\) for the single-wall comparison and uses the larger of the old wall prices. The offsets in \file{prove}, \file{prove_shape} and \file{corner} are precisely these constant translations. Their degree-decreasing boundary tests terminate at a positive-area triangle.
+\end{proof}
+
+\begin{lemma}[Tangent and radial enclosures]\label{lem:radial}
+For tangential cells the radial endpoint test of \file{certify} bounds the score throughout each accepted interval. Its acceptance inequalities use only rational enclosures.
+\end{lemma}
+\begin{proof}
+Put \(z=Hr\), \(T(x)=\tan(\pi x)\), and \(D(x)=c+\sum_tT(x_t)\). The area is \(r^2D(x)\): the two tangent lengths meeting at turn \(x_t\) are each \(rT(x_t)\), and a right-angle corner contributes \(r\) on either wall. Each wall price contributes to the coefficients \(g_t\) at its two endpoints; the fixed corner contributes the constant \(g_0=c\sum_jw_j\). Thus the score at fixed turns is the quadratic
+\[
+ f_x(z)=(2+g_0)z-cz^2-o'+
+ \sum_t\{(p_t-k)x_t-z(z-g_t)T(x_t)\}.
+\]
+For any rational \(\theta\), add \(\theta(\sum_t x_t-1+c/4)=0\) and bound each summand separately on \(0\le x_t<1/2\). On the intervals tested, \(z>\max_t g_t\). Writing \(A_t=z(z-g_t)>0\), the term \((p_t-k+\theta)x_t-A_t T(x_t)\) is concave. Its tangent at a rational mesh point gives an upper bound on the entire angle interval; the maximum of the affine majorant lies at an endpoint of its closure. The implementation uses a lower enclosure for \(T\) at the mesh point and both outward enclosures for \(\pi(1+T^2)\) in the slope. If the slope at zero is nonpositive, zero is already an upper bound. The numerical choice of \(\theta\) and of the mesh point affects tightness only.
+
+Here is the treatment of small radii. With no wall, \(F_H\le2z+E_0\). For one wall, \(A\ge r\ell\) gives the same bound when \(z\ge w\); for \(z\le w\), \(F_H\le Hw+(2-H)z+E_0\). At a corner, \(H\sum w_j\ell_j-H^2A\le Hw\), by the wall triangle and \(H\ge2w\). These bounds justify stopping at the lower endpoint \(l=(b-E_0-cHw)/2\), which the checker requires to exceed \(w\).
+
+For a remaining radial interval \([u,v]\subset[l,H/2]\), suppose an admissible \(z\) and set of turns violate the proposed cap \(b\). Since \(\ell_j\le1\), one must have
+\[
+ D(x)\le E=\max\{0,(2v+H\sum_j w_j+E_0-b)/u^2\}.
+\]
+The quadratic \(f_x\) exceeds its endpoint chord by \(D(x)(z-u)(v-z)\le E(v-u)^2/4\). Combine this with the two dual endpoint upper bounds; the endpoint angle domains may be enlarged by dropping wall-length limits. If their maximum plus \(E(v-u)^2/4\) is at most \(b\), the supposed violation is impossible. Otherwise the verifier bisects or fails. This argument only requires the bound on \(D(x)\) at a putative violation.
+\end{proof}
+
+\begin{corollary}[Change of scale]\label{lem:scale}
+A cell intercept certified in the enlarged local domain at \(H\) is valid at any \(0<h\le H\) with the same prices and angle weights.
+\end{corollary}
+\begin{proof}
+Scale a single cell and its disk by \(h/H\), about a marked corner, a point of its marked wall, or its center, as appropriate. The scaled radius and wall lengths still obey the local caps. Area scales quadratically and all turns are unchanged. Hence \(F_H\) on the scaled cell equals \(F_h\) on the original. Apply this independently to each actual cell before summing at \(h\) in Lemma~\ref{lem:sum}.
+\end{proof}
+
+
+\subsection{Which triangulations must be tested?}
+\begin{lemma}[Boundary recursion]\label{lem:disc}
+In a generic nonspanning diagram of class \((10,12,0)\) with three single-wall cells on each wall, the cell dual is a triangulated disk with a simple boundary of length 16. The rooted-edge recursion in \file{circle26_faces.py} enumerates every such disk with a given boundary degree word and interior degree multiset, up to relabelling of equal-degree interior vertices.
+\end{lemma}
+\begin{proof}
+The four corner cells and twelve single-wall cells each occupy one connected boundary arc. This follows from convexity on a single wall and from meeting at the owned vertex on two adjacent walls. The 16 owners are distinct. Join each pair of cells sharing an interior edge by a dual edge through that edge; convexity of their intersection precludes multiple edges. At each interior primal vertex exactly three cells meet, giving one triangular face. The exterior face follows the 16 owners in order. Equivalently, the usual embedded dual drawn through cell interiors fills a disk up to the collar between the exterior cycle and the walls. An interior dual degree equals the number of cell sides. A boundary dual degree equals that number minus the number of wall sides.
+
+Consider a simple triangulated disk of the prescribed degrees. A boundary vertex of degree two is an ear. Its two incident edges on the outer perimeter bound its unique incident triangle. Removing that triangle and the vertex reduces the two neighboring degrees by one and leaves all interior vertices. A triangular outer boundary with such an ear is already a single face. If there is no ear, fix any boundary edge \(AB\); exactly one triangle \(ABC\) is incident on the inside. If \(C\) is interior, removing that face promotes \(C\) to the boundary between \(A\) and \(B\) without changing its degree, and reduces the degrees of \(A,B\) by one. Any previously unassigned interior vertex of the required degree can be given that label. If \(C\) lies on the boundary it cannot be the other boundary neighbor of \(B\): the link of \(B\) is a path from \(A\) to that neighbor, and a face joining the endpoints makes the path a single edge. That would make \(B\) an ear. The same argument applies at \(A\). The two chords from the remaining possibility split the residual complex into two disks meeting only at \(C\). The two degrees there sum to its original degree and are each at least two. The recursion tries every such split and every partition of the interior degree multiset. Induction on the number of faces proves coverage, including filled subdisks behind an ear.
+\end{proof}
+
+The preceding disk model is used only when each boundary owner occurs once. With a unique double-wall noncorner cell the exterior walk visits that cell twice. The segment inside the convex cell joining its two wall intervals separates the two sides. The shared dual vertex is a cut vertex; \file{globalnextgeom/verify_rings.py} uses the two-part enumeration of \file{split_score.py} and \file{split_topology.py} in that case. Degree filters in the base table also use the disk isoperimetric inequality of Angel, Benjamini and Horesh \cite{abh} and the finite flat-development and one-cone checks in the supplement.
+
+For completeness, the pruning rule for degree words has a directed rounding convention. For a profile at scale \(K\), let \(C\) be the constant in its numerator before the sum of cell caps. Round each cap \emph{up} to integer units of \(1/D\), \(D=10^9\). Adding the current integer score to the dynamic-programming maximum over all possible suffixes gives an integer upper estimate \(T\). At target \(\tau\) a branch may be discarded when \(T\le\lfloor D(2K\tau-C)\rfloor\): every realization then has score at most \(\tau\). Different profiles can certify different branches. Relaxing a compatibility test only enlarges the surviving catalogue. The angle checks on that catalogue and the rejection of unrealizable degree words serve different purposes.
+
+
+\begin{lemma}[Spanning-cell recurrence]\label{lem:span}
+Let \(V_{n-1}\) bound the score of every \((n-1)\)-disk packing. For a distinguished spanning cell meeting \(b\) walls and owning \(c\) corners, the certificate computes numbers \(W\) and \(\kappa>0\) for which the score of every such \(n\)-disk packing is at most
+\[
+ \min\{W,(W+\kappa V_{n-1})/(1+\kappa)\}.
+\]
+\end{lemma}
+\begin{proof}
+We detail the constants to specify how the numerical bound enters the proof. In a base profile let \((K,p,\eta,\beta,I,J,D,C)\) denote the scale, wall price, angle price, degree slope and the four cell intercepts (interior, single wall, double wall, corner). Write \(m\) for the number of sides, \(\ell\) for total wall length and \(f\) for the sum of variable turns at wall transitions. The base estimate on a nonspanning cell is
+\[
+ 2Kr-K^2 A+Kp\ell+\eta(f-(b-c)/2)-\beta(m+b-6)
+ \ \le\ I,\ J,\ D,\ \text{or } C
+\]
+according to type. Here \(b,c\) take the values for the cell on the left. The intercepts and slopes are checked by \file{finite.py} and \file{arcs.py}. Over the full partition \(\sum(m+b-6)=2\) by Euler's formula, and the transition terms sum to zero. Put \(M=\max(I,J,D)\), \(\delta=(C-M)_+\).
+
+A chord of length at least one joins opposite walls in the distinguished cell. Convexity and the extremes of the disk normal to the chord give \(A\ge r\). The convex hull of its two opposite wall segments is a trapezoid whose area is half the sum of their lengths. Consequently \(\ell\le h_b A+e_b\), where \(h_b=4\) if \(b=4\) and \(2\) otherwise, and \(e_b=\mathbf1_{\{b=3\}}\). Further \(m\ge m_0=\max(3,b,2b-c)\) and \(f\le1-c/4\). Substitution gives \(\score(z)\le W-\kappa r\), where
+\begin{align*}
+ 2KW={}&K^2-4Kp+2\beta+(n-1)M+(4-c)\delta\\
+       &+Kpe_b+\eta(1-b/2+c/4)-\beta(m_0+b-6),\\
+ 2\kappa={}&K-2-h_b p>0 .
+\end{align*}
+To see the allowance for the other cells, a nonspanning corner consumes at most one of the \(4-c\) remaining corner bonuses. For another spanning cell the same length and area estimates yield a contribution at most \(Kp\le M\): \(1-b/2+c/4\le0\) and \(m_0+b-6\ge0\) for its admissible wall/corner counts. The four profile choices satisfy these price inequalities. Finally deleting the distinguished disk gives \(\score(z)\le V_{n-1}+r\). Take the weighted mean of the two inequalities, with weights \(1,\kappa\), to eliminate \(r\).
+\end{proof}
+
+At \(n=20\) one starts with \(W\) for each spanning type. At each \(n=20,\dots,25\) take the best profile per type, then the maximum over the spanning types and the nonspanning count bounds with \(i+s+d=n-4\). The four base rows in \file{deg26/base/finite.py}, with the double-wall replacements in \file{arcs.py}, are the inputs to \file{globaldirect/diameter.py}. This gives \(V_{25}=5479831/2093750\); the maximum for the distinguished spanning types at \(n=26\) is \(143390784071/54523343750\).
+
+
+\begin{lemma}[Finite certificate]\label{lem:table}
+For generic packings the following rational caps hold:
+\[
+\begin{array}{lc}
+\text{Class} & \text{Upper bound for }\score(z)\\ \hline
+\text{At least one spanning cell} & 143390784071/54523343750\\
+\text{Nonspanning, } (i,s,d)=(10,12,0) &
+144253725002896529/54091635400000000\\
+\text{All other nonspanning count triples} & 40536309/15200000 .
+\end{array}
+\]
+Among the latter count triples, only \((9,13,0)\) has a certificate cap equal to \(U\).
+\end{lemma}
+\begin{proof}[Computer-assisted proof]
+The first row follows from Lemma~\ref{lem:span} and the exact recurrence in \file{check_direct.py}. We explain how the other two rows are obtained.
+
+For nonspanning diagrams, start with the certified degree-count table and the refinements for one double-wall cell and for ten or eleven single-wall cells. The enumeration checks its keys against
+\(\{(22-s-d,s,d):0\le s\le22,\ 0\le d\le22-s\}\).
+After removing \((10,12,0)\), exact comparison of the remaining 275 caps gives the last row and its unique maximizing key.
+
+For the removed class, twelve single-wall cells must be distributed among four walls. At the cutoff \(c=26667/10000\), the only nonuniform distribution requiring re-enumeration is \((2,3,3,4)\) up to square symmetries. No compatible degree word survives above \(c\) in that distribution. The maximum cap for the other nonuniform distributions is
+\[
+ 48400441664930707/18157582600000000 .
+\]
+For the uniform distribution \((3,3,3,3)\), a word records the boundary degrees in cyclic order and the multiset of interior degrees. The catalogue retains 111 words at this cutoff. Sixteen have prior caps exceeding \(U\).
+
+For the sixteen words use Lemma~\ref{lem:disc}. There are 39 triangulations, giving \(39\cdot26=1014\) cell inequalities. The new records specify a verification scale \(H\), a summation scale \(0<h\le H\), rational prices and intercepts. Lemmas~\ref{lem:extreme}--\ref{lem:radial} justify verifying each intercept at \(H\); Corollary~\ref{lem:scale} and Lemma~\ref{lem:sum} give the bound for each topology at \(h\).
+
+Among the sixteen re-estimated words the largest final cap is \(\frac{119775864796393}{44929210000000}\). The largest cap over the entire class \((10,12,0)\) is higher: it comes from word 16 in the zero-based catalogue, the first word whose old cap already lies below \(U\). Taking the maximum over all 111 word caps, the cutoff and the nonuniform caps yields the middle row. Taking the maximum over count triples then moves the limiting key to \((9,13,0)\). Appendix~\ref{sec:replay} specifies how the earlier caps entering this argument are regenerated.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:witness} gives \(S_{26}\ge L\). Comparing \(L\) and the stated decimal lower endpoint over the denominator \(10^{1536}\) gives the first strict inequality of \eqref{eq:bounds}. In Lemma~\ref{lem:table} the first two rational caps are strictly smaller than the third. Thus every generic packing satisfies \(\score(z)\le U\). Lemma~\ref{lem:classes} extends the inequality to all packings; taking the supremum gives \(S_{26}\le U\). Subtracting the exact rational \(L\) from \(U\) gives the two decimal comparisons for the width.
+\end{proof}
+
+\begin{corollary}
+Refining the class \((10,12,0)\) decreases the earlier project cap \(2667/1000\) by \(2091/15200000\). Any further decrease in the maximum of the present table requires a smaller cap for \((9,13,0)\).
+\end{corollary}
+\begin{proof}
+The first assertion follows by subtraction; the second follows from the equality case for the table in Lemma~\ref{lem:table}. Equality in the table does not assert that a packing attains \(U\).
+\end{proof}
+
+The certificate also subdivides the critical class by the shortest distance between two interior disk centers. The following inequality explains what can be gained on such a subdomain.
+
+\begin{lemma}[Two nearby centers]\label{lem:near}
+Suppose two power cells with \(m,n\) sides contain disks of radii \(r,s\) whose centers are at distance at most \(d\). Let \(A,A'\) be their areas, put \(a_k=k\tan(\pi/k)\), and take \(B\ge a_m^{-1}+a_n^{-1}\). For \(h>0\), set \(v=\min(hd,B)\). Then
+\[
+ 2h(r+s)-h^2(A+A')\le 2v-v^2/B.
+\]
+\end{lemma}
+\begin{proof}
+A convex \(k\)-gon containing a disk of radius \(r\) has area at least \(a_kr^2\). Indeed, move its supporting lines inward until tangent to the disk. If some become redundant there are \(j\le k\) effective sides. Successive outward normals make angles \(\theta_1,\ldots,\theta_j\) summing to \(2\pi\). The tangent polygon has area \(r^2\sum_t\tan(\theta_t/2)\), which by convexity is at least \(r^2j\tan(\pi/j)\ge r^2a_k\); the last inequality follows from the increase of \(\tan(x)/x\) on \(0<x<\pi/2\). Thus Cauchy--Schwarz gives \(A+A'\ge(r+s)^2/B\). Disjoint interiors imply \(r+s\le d\). Writing \(u=h(r+s)\), maximize \(2u-u^2/B\) on \(0\le u\le hd\); the maximum occurs at \(v\).
+\end{proof}
+
+In the certificate, the distance cuts are \(3/20,\ 17/100,\ 19/100\). On a near-distance branch Lemma~\ref{lem:near} replaces two independent area estimates by a joint one. Several branch caps decrease, while the maximum over the whole table remains \(U\).
+
+\section{Identification of the local contact root}\label{sec:root}
+Let \(w\) be the rational configuration in \file{lower1024.csv}, the center of the local certificate box. It differs from the finer rational witness of Proposition~\ref{prop:witness}. Write \(g:\R^{78}\to\R^{78}\) for the 58 selected squared pair gaps and 20 selected wall gaps. Each component is oriented so that feasibility implies \(g_k\ge0\).
+
+\begin{lemma}[Midpoint criterion]\label{lem:mid}
+Suppose \(g(z_*)=0\), \(z_*\) is feasible, and \(B\) is a convex box containing \(z_*\). Write \(J=Dg\) and \(c=\nabla\score\). If, at each midpoint \(m=(z+z_*)/2\) with \(z\) feasible in \(B\), \(J(m)\) is invertible and \(-J(m)^{-T}c\) is strictly positive componentwise, then \(z_*\) is the unique maximizer in \(B\).
+\end{lemma}
+\begin{proof}
+Each gap is affine or quadratic, so the midpoint identity
+\(g(z)-g(z_*)=J(m)(z-z_*)\) is exact. With \(\lambda=-J(m)^{-T}c\),
+\(\score(z)-\score(z_*)=-\lambda^Tg(z)\le0\).
+Equality forces every component of \(g(z)\) to vanish, whence \(J(m)(z-z_*)=0\). Invertibility gives \(z=z_*\).
+\end{proof}
+
+\begin{theorem}\label{thm:root}
+There is a unique maximizing packing \(z_*\) in the labelled box
+\(\norm{z-w}_\infty\le10^{-3}\). After applying a symmetry of the square and relabelling the disks, \(z_*\) is the 78-contact root certified in \cite{gother}.
+\end{theorem}
+\begin{proof}
+The local verifier in \cite{supp} constructs a rational approximate inverse \(R\) of \(J(w)\). For the box of radius \(t=10^{-1019}\) about \(w\), it verifies a bound \(q<1\) for \(\norm{I-RJ(z)}_\infty\) and \(\norm{Rg(w)}_\infty<(1-q)t\). The map \(z\mapsto z-Rg(z)\) therefore contracts the box into itself. Since \(RJ(w)\) is invertible, so is \(R\), and the unique fixed point solves \(g=0\). Exact lower bounds on the omitted gaps and radii give feasibility. On the midpoints of the larger \(10^{-3}\) box, the same verifier bounds the inverse perturbation and gives \(\lambda_k>0.003\) for all \(k\). Lemma~\ref{lem:mid} proves the first assertion.
+
+For the identification, send \((x,y,r)\) to \((1-y,1-x,r)\). In the order of the public certificate, take the original one-based disk labels
+\[
+\begin{gathered}
+19,9,15,18,4,6,10,13,21,24,8,11,26,\\
+23,3,7,2,14,22,25,20,12,16,17,5,1 .
+\end{gathered}
+\]
+Under this isometry the 78 selected gap equations agree as a set with the public contact equations. Exact comparison puts the transformed \(w\) at distance less than \(5\cdot10^{-126}\) in the maximum norm from the center of the public root box. The isometry preserves that norm, and \(5\cdot10^{-126}+10^{-1019}<10^{-90}\), the radius of the public box. Thus the transformed root belongs to that box and solves its equations. Uniqueness in the public interval certificate \cite{gother} identifies the two roots.
+\end{proof}
+
+Consequently the gain in Proposition~\ref{prop:witness} concerns the finite rational approximations. The two real configurations in Theorem~\ref{thm:root} give exactly the same lower bound for \(S_{26}\).
+
+\section*{AI assistance}
+The author used OpenAI Codex to develop and revise the geometric proofs, write and run the rational certificate verifiers, formalize the finite checks in Lean, and draft the manuscript. A separate Codex agent reviewed the arguments and reran the certificate checks as part of an internal review. Appendix~\ref{sec:replay} identifies the claims checked by the Lean kernel and gives the code and data for reproducing the computer-assisted proof.
+
+\appendix\raggedbottom
+\section{Reproducing the certificates}\label{sec:replay}
+The supplement \cite{supp} contains the two rational packings, the comparison script, Lean source, the kernel log, and a nested archive \file{critical_proof.zip}. The following checks have distinct mathematical inputs.
+
+\smallskip\noindent\emph{Rational packing and finite table.}
+Run \file{lean -j1 -M 2800 Circle26.lean} with Lean 4.8.0. The kernel checks the packing inequalities and exact score, its comparison with \(L_G\), the count keys and their bounds, the unique limiting key, and the spanning-cap comparison. The file also proves an integer summation lemma for permutation bounds. The eight printed declarations have no axiom dependencies.
+
+\smallskip\noindent\emph{Historical upper certificates.}
+The supplement includes a fresh-directory driver, its input archive, the stage logs, and \file{rebuild-result.json}. In the outer supplement run the following command with Python assertions enabled and NumPy and SciPy installed:
+\begin{verbatim}
+python rebuild_upper.py critical_proof.zip fresh
+\end{verbatim}
+The destination must be new. The driver verifies the input digest and omits the saved global count tables, wall catalogues, and final summary files when unpacking. Prescribed rational inequalities, weights, and topology witnesses are inputs. The driver recomputes or verifies their values; reproducing the numerical optimizer's search for these proposals is unnecessary for the inequalities. Each subprocess must exit successfully before its outputs may be used. On \texttt{storage6} the nine stages completed in approximately 350 seconds with Python 3.11.4, NumPy 1.26.4 and SciPy 1.10.1. Table~\ref{tab:stages} lists their mathematical dependencies.
+
+
+
+In the base stage \file{deg26/combined.py} calls \file{create_profile} with verification enabled for all ordinary and marked profile files. This is why later calls in \file{round20geom/leaf.py} may reuse those verified intercepts with verification disabled. The initial split into count triples, the opposite-wall bound, and the ten- and eleven-wall constants are derived by this base run before they enter the later tables. Exact comparisons at the end independently require the 71 wall-orbit keys, the three fractions of Lemma~\ref{lem:table}, the unique limiting count, and the critical word statistics recorded there. The geometry in Lemmas~\ref{lem:extreme}--\ref{lem:span} and the cited base lemmas are part of the computer-assisted argument; the Lean finite-table declarations have the narrower scope stated above.
+
+
+\smallskip\noindent\emph{Contact root and public witnesses.}
+From the outer supplement run
+\begin{verbatim}
+python fresh/bundle/local/verify_optimality.py
+\end{verbatim}
+From the root of the public repository \cite{gother}, run
+\begin{verbatim}
+python scripts/prove_local_optimum.py
+\end{verbatim}
+ In the outer supplement, \file{compare_circle26.py} takes four arguments in order: \file{project_witness.csv}, \file{lower1024.csv}, the ZIP archive of the pinned public repository, and the coordinate file \cite{spechtdata}. It recomputes the exact scores, the transformed contact set, the box inclusion and the negative slacks of the published table coordinates.
+
+\par\medskip\noindent\begin{minipage}{\textwidth}\makeatletter\def\@captype{table}\makeatother
+\caption{From fixed certificate data to the global cap. Script names without an extension denote the corresponding Python files.}\label{tab:stages}
+\small\centering
+\begin{tabular}{@{}p{.17\linewidth}p{.40\linewidth}p{.36\linewidth}@{}}
+\hline
+Stage & Independently calculated or checked & Use in the next stages\\ \hline
+{\raggedright Base\par} &
+{\raggedright \path{bundle/global/verify_global.py} runs \file{combined}, development and one-cone tests, double-wall, ring, ten- and eleven-wall checks, and \file{check_direct}.\par} &
+{\raggedright Verified profiles, 276 count caps, spanning recurrence and special wall-count refinements.\par}\\
+{\raggedright Rank and feedback\par} &
+{\raggedright \file{circle26_rank} recomputes the seven old ring estimates; \file{circle26_replay_feedback} certifies the selected rational joint estimate.\par} &
+{\raggedright Prior upper estimates for previously recognized words.\par}\\
+{\raggedright Degree and wall catalogues\par} &
+{\raggedright \file{circle26_lower_catalog} at \(2.667\), then \file{circle26_uneven96}, \file{circle26_crowded}, \file{circle26_uneven_words}.\par} &
+{\raggedright 53 uniform words, 71 nonuniform wall orbits and a separate test for \((2,3,3,4)\).\par}\\
+{\raggedright Old table\par} &
+{\raggedright Rebuild the 53 rows from the fresh catalogue and proposed topology certificates; \file{circle26_audit_faces} rechecks their inequalities and complete topology lists.\par} &
+{\raggedright Verified per-word caps for the old \(2.667\) bound.\par}\\
+{\raggedright Critical class\par} &
+{\raggedright \file{circle26_critical_verify} invokes the preceding audit, regenerates both catalogues at \(2.6667\), and verifies the 39 topology records.\par} &
+{\raggedright 111 word caps, critical-class bound, and maximum over all classes.\par}\\ \hline
+\end{tabular}
+\end{minipage}\par\medskip
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{abh} O. Angel, I. Benjamini and N. Horesh, \emph{An isoperimetric inequality for planar triangulations}, \url{https://arxiv.org/abs/1604.05863}.
+\bibitem{agarwal} A. Agarwal, \emph{A power-diagram upper bound for twenty-six variable-radius disks in a square}, arXiv:2610.13962 (2026), \url{https://arxiv.org/abs/2610.13962}.
+\bibitem{gother} Gother Labs, \emph{Exact 26-circle unit-square packing}, rational witnesses and interval contact certificate (2026). Repository \url{https://github.com/juan-fernandez-gotherlabs/circle-packing-tolerance-audit}, commit \file{86ea3929f2e4}.
+\bibitem{packomania} E. Specht, \emph{The best known packings of variable-sized circles in a square with maximized sum of radii}, Packomania, \url{https://www.packomania.com/csqv/csqv.html}.
+\bibitem{spechtdata} E. Specht, \emph{Coordinates of csqv26}, Packomania, \url{https://www.packomania.com/csqv/txt/csqv26.txt}, accessed November 30, 2026.
+\bibitem{supp} Supplement to this article, \emph{Circle26: rational witnesses, geometric certificates and Lean source}, archive \file{Circle26-repro-v2.zip}, revision 2, November 30, 2026. The SHA-256 of its fixed geometric input \file{critical_proof.zip}, split over two lines, is
+\par\noindent\texttt{c44155e083853473bc34f47aea8987d8}\par\noindent\texttt{705ba5ab0cab6665fceca9055fe13a3b}.
+ The distributed outer archive has SHA-256
+\par\noindent\texttt{e50534961c030cd4cda6af5bb5dc1b2d}\par\noindent\texttt{b261865d01a75b50d8fd6f2eab517ef7}.
+\end{thebibliography}
+\end{document}
