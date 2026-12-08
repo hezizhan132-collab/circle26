@@ -1,0 +1,10 @@
+Lean (version 4.8.0, x86_64-unknown-linux-gnu, commit df668f00e6c0, Release)
+b6472491c28673659369af32265a4eb2a8103c4207b0789c0f359b346d568cd8  Circle26.lean
+'Circle26.witness_feasible' does not depend on any axioms
+'Circle26.witness_sum' does not depend on any axioms
+'Circle26.improves_public_witness' does not depend on any axioms
+'Circle26.count_catalog' does not depend on any axioms
+'Circle26.table_bound' does not depend on any axioms
+'Circle26.limiting_key' does not depend on any axioms
+'Circle26.spanning_below' does not depend on any axioms
+'Circle26.permutation_bound' does not depend on any axioms
