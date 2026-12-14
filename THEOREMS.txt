@@ -1,0 +1,1340 @@
+Lean 4.8.0   |   14 December 2026   |   Circle26Audited through Circle26Results
+
+English preprint and verification materials by Mr.He with AI assistance.
+Axioms listed by Lean for the unconditional global results include
+Lean.ofReduceBool. These results require trust in the Lean compiler and
+runtime for 526 closed Boolean judgments. The conditional implication
+Disk26.BooleanAudit.combined_from_checks is checked with the three
+standard axioms only. See the full logs for details.
+
+The exact root is denoted by Disk26.current. The real-valued score lies
+strictly between 2.635983084917607783186569 and 2.635983084917607783186570.
+All maximizers agree up to relabelling and the eight symmetries of the
+square. All have 58 disk contacts and 20 contacts with the walls.
+If the score exceeds 2.63598, the distance to the nearest optimal image
+is at most 56 times the loss. Each local maximum in that open band is
+global. A small residual alone does not establish local maximality.
+
+For the two fixed labelled endpoints in Section 13, the exact maximin
+claim is restricted to paths within the closed tube of radius 1/50000.
+The separate necessary loss of at least 1/200000 on any such connection
+does not require that restriction.
+
+Fresh verification in new object directories, 1,062 modules across five stages
+
+PASS Circle26Audited 965 modules 9490.9 s
+PASS Circle26Final 52 modules 642.5 s
+PASS SensitivityFinal 17 modules 166.1 s
+PASS BridgeCertificate 16 modules 208.53 s
+PASS Circle26Results 12 modules 151.22 s
+
+PASS ScoreDigits
+PASS GlobalPrecision
+All 526 native references accounted for in 524 modules.
+PASS ProofDependencies
+Closed Boolean obligations agree with all 526 dependencies
+PASS BooleanIsolation
+PASS MutationChecks
+PASS 1017-place endpoints agree with Lean
+
+---- EuclideanUnique ----
+
+Disk26.euclidean_unique :
+  ∃ X Y R,
+    (∀ (i : Fin 26), 0 < R i ∧ R i ≤ X i ∧ X i ≤ 1 - R i ∧ R i ≤ Y i ∧ Y i ≤ 1 - R i) ∧
+      (∀ (i j : Fin 26), i ≠ j → R i + R j ≤ √((X i - X j) ^ 2 + (Y i - Y j) ^ 2)) ∧
+        2635983084917607783186569 / 10 ^ 24 < ∑ i : Fin 26, R i ∧
+          ∑ i : Fin 26, R i < 2635983084917607783186570 / 10 ^ 24 ∧
+            ∀ (x y r : Fin 26 → ℝ),
+              (∀ (i : Fin 26), 0 ≤ r i ∧ r i ≤ x i ∧ x i ≤ 1 - r i ∧ r i ≤ y i ∧ y i ≤ 1 - r i) →
+                (∀ (i j : Fin 26), i ≠ j → r i + r j ≤ √((x i - x j) ^ 2 + (y i - y j) ^ 2)) →
+                  ∑ i : Fin 26, r i ≤ ∑ i : Fin 26, R i ∧
+                    (∑ i : Fin 26, r i = ∑ i : Fin 26, R i ↔
+                      ∃ σ swap a b,
+                        ∀ (i : Fin 26),
+                          let u := if swap = true then Y (σ i) else X (σ i);
+                          let v := if swap = true then X (σ i) else Y (σ i);
+                          r i = R (σ i) ∧ (x i = if a = true then 1 - u else u) ∧ y i = if b = true then 1 - v else v)
+'Disk26.euclidean_unique' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+
+---- Circle26Results ----
+
+structure Disk26.Results : Prop
+number of parameters: 0
+constructor:
+Disk26.Results.mk : Disk26.Optimal Disk26.current →
+  Disk26.SquareTheorem →
+    Disk26.Sensitivity.SharpFacts →
+      Disk26.Weighted.FullBand →
+        Disk26.Bridge.Certificate →
+          Disk26.Optimal (Disk26.Bridge.reflect.place Disk26.current) →
+            (∀ (p : ℝ → Disk26.Place),
+                ContinuousOn p (Set.Icc (-1) 1) →
+                  p (-1) = Disk26.Bridge.reflect.place Disk26.current →
+                    p 1 = Disk26.current →
+                      (∀ t ∈ Set.Icc (-1) 1, Disk26.Legal (p t)) →
+                        ∃ u ∈ Set.Icc (-1) 1, 1 / 200000 ≤ Disk26.score Disk26.current - Disk26.score (p u)) →
+              Disk26.Results
+fields:
+original : Disk26.Optimal Disk26.current
+square : Disk26.SquareTheorem
+sharp : Disk26.Sensitivity.SharpFacts
+band : Disk26.Weighted.FullBand
+bridge : Disk26.Bridge.Certificate
+second : Disk26.Optimal (Disk26.Bridge.reflect.place Disk26.current)
+unrestricted : ∀ (p : ℝ → Disk26.Place),
+  ContinuousOn p (Set.Icc (-1) 1) →
+    p (-1) = Disk26.Bridge.reflect.place Disk26.current →
+      p 1 = Disk26.current →
+        (∀ t ∈ Set.Icc (-1) 1, Disk26.Legal (p t)) →
+          ∃ u ∈ Set.Icc (-1) 1, 1 / 200000 ≤ Disk26.score Disk26.current - Disk26.score (p u)
+theorem Disk26.combined : Disk26.Results :=
+{ original := Disk26.current_optimal, square := Disk26.square_theorem, sharp := Disk26.sharp_facts,
+  band := Disk26.Weighted.collect Disk26.certified_threshold, bridge := Disk26.Bridge.double_ended,
+  second := Disk26.View.optimal Disk26.Bridge.reflect Disk26.current_optimal,
+  unrestricted := Disk26.unrestricted_obstruction }
+theorem Disk26.BooleanAudit.combined_from_checks : Disk26.BooleanAudit.Checks → Disk26.Results :=
+fun h =>
+  let a := Disk26.BooleanAudit.from_checks h;
+  { original := a, square := Disk26.BooleanAudit.square_from_checks h, sharp := Disk26.BooleanAudit.sharp_from_checks h,
+    band := Disk26.Weighted.collect (Disk26.BooleanAudit.threshold_from_checks h), bridge := Disk26.Bridge.double_ended,
+    second := Disk26.View.optimal Disk26.Bridge.reflect a, unrestricted := Disk26.unrestricted_obstruction }
+Disk26.current_optimal : Disk26.Optimal Disk26.current
+Disk26.gap_zero : sSup {s | ∃ p, Disk26.Legal p ∧ Disk26.score p = s} - Disk26.score Disk26.current = 0
+Disk26.global_local {p : Disk26.Place} (l : Disk26.Peak p) (s : 263598 / 100000 < Disk26.score p) : Disk26.Optimal p
+Disk26.high_location {p : Disk26.Place} (a : Disk26.Legal p) (s : 263598 / 100000 < Disk26.score p) :
+  ∃ w, dist (w.place p) Disk26.current ≤ 56 * (Disk26.score Disk26.current - Disk26.score p)
+Disk26.climb_to_optimum : Disk26.Weighted.Ascent
+Disk26.unrestricted_obstruction (p : ℝ → Disk26.Place) (ct : ContinuousOn p (Set.Icc (-1) 1))
+  (a : p (-1) = Disk26.Bridge.reflect.place Disk26.current) (b : p 1 = Disk26.current)
+  (leg : ∀ t ∈ Set.Icc (-1) 1, Disk26.Legal (p t)) :
+  ∃ u ∈ Set.Icc (-1) 1, 1 / 200000 ≤ Disk26.score Disk26.current - Disk26.score (p u)
+'Disk26.combined' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.BooleanAudit.combined_from_checks' depends on axioms: [propext, Quot.sound, Classical.choice]
+'Disk26.global_local' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.high_location' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.climb_to_optimum' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.unrestricted_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.Bridge.double_ended' depends on axioms: [propext, Classical.choice, Quot.sound]
+SAME Disk26.combined 526 closed Boolean names
+PURE Disk26.BooleanAudit.combined_from_checks no native decisions
+
+Supplementary replays starting in an empty kernel environment
+
+See logs/kernel/summary.tsv in the Lean archive for the full index of successful replays.
+
+Replay Disk26.BooleanAudit.argument over []
+Axiom propext
+Axiom Quot.sound
+Axiom Classical.choice
+Closure 39123 declarations including 25183 theorems, 0 references to the baseline
+PASS Disk26.BooleanAudit.argument
+elapsed 639.16 peak 6826076
+
+Replay Disk26.ExplicitReplay.argument over []
+Axiom Quot.sound
+Axiom propext
+Axiom Classical.choice
+Closure 39303 declarations including 25318 theorems, 0 references to the baseline
+PASS Disk26.ExplicitReplay.argument
+elapsed 650.38 peak 6826268
+
+Replay Disk26.RootTable.supports over []
+Axiom propext
+Axiom Quot.sound
+Axiom Classical.choice
+Closure 2397 declarations including 1256 theorems, 0 references to the baseline
+PASS Disk26.RootTable.supports
+elapsed 1719.94 peak 2804292
+
+Replay Disk26.assemble_square over []
+Axiom propext
+Axiom Classical.choice
+Axiom Quot.sound
+Closure 14497 declarations including 9535 theorems, 0 references to the baseline
+PASS Disk26.assemble_square
+elapsed 78.39 peak 6269452
+
+Replay Disk26.Sensitivity.derive over []
+Axiom propext
+Axiom Classical.choice
+Axiom Quot.sound
+Closure 17909 declarations including 11926 theorems, 0 references to the baseline
+PASS Disk26.Sensitivity.derive
+elapsed 109.41 peak 6297996
+
+Replay Disk26.Bridge.double_ended over []
+Axiom propext
+Axiom Classical.choice
+Axiom Quot.sound
+Closure 17881 declarations including 11935 theorems, 0 references to the baseline
+PASS Disk26.Bridge.double_ended
+elapsed 121.52 peak 6076980
+
+Replay Disk26.supplementary over []
+Axiom propext
+Axiom Classical.choice
+Axiom Quot.sound
+Closure 23979 declarations including 16361 theorems, 0 references to the baseline
+PASS Disk26.supplementary
+elapsed 179.44 peak 6137524
+
+Replay Disk26.BooleanAudit.from_checks over []
+Axiom propext
+Axiom Quot.sound
+Axiom Classical.choice
+Closure 42674 declarations including 27072 theorems, 0 references to the baseline
+PASS Disk26.BooleanAudit.from_checks
+elapsed 12520.01 peak 6786376
+
+---- BandAscent ----
+
+structure Disk26.Weighted.FullBand : Prop
+number of parameters: 0
+constructor:
+Disk26.Weighted.FullBand.mk : (∀ (p : Disk26.Place),
+    Disk26.Legal p →
+      263598 / 100000 < Disk26.score p →
+        ∃ w, dist (w.place p) Disk26.current ≤ 56 * (Disk26.score Disk26.current - Disk26.score p)) →
+  (∀ (p : Disk26.Place),
+      Disk26.Legal p →
+        263598 / 100000 < Disk26.score p → ∃ w, Disk26.Weighted.size (w.place p - Disk26.current) < 1 / 240000) →
+    Disk26.Weighted.Ascent →
+      (∀ (p : Disk26.Place), Disk26.Peak p → 263598 / 100000 < Disk26.score p → Disk26.Optimal p) →
+        Disk26.Weighted.FullBand
+fields:
+distance : ∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    263598 / 100000 < Disk26.score p →
+      ∃ w, dist (w.place p) Disk26.current ≤ 56 * (Disk26.score Disk26.current - Disk26.score p)
+weighted : ∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    263598 / 100000 < Disk26.score p → ∃ w, Disk26.Weighted.size (w.place p - Disk26.current) < 1 / 240000
+ascent : Disk26.Weighted.Ascent
+peaks : ∀ (p : Disk26.Place), Disk26.Peak p → 263598 / 100000 < Disk26.score p → Disk26.Optimal p
+def Disk26.Weighted.Ascent : Prop :=
+∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    263598 / 100000 < Disk26.score p →
+      ¬Disk26.Optimal p →
+        ∃ w,
+          Continuous (Disk26.Weighted.join w p) ∧
+            Disk26.Weighted.join w p 0 = p ∧
+              Disk26.Optimal (Disk26.Weighted.join w p 1) ∧
+                (∀ t ∈ Icc 0 1, Disk26.Legal (Disk26.Weighted.join w p t)) ∧
+                  StrictMonoOn (fun t => Disk26.score (Disk26.Weighted.join w p t)) (Icc 0 1)
+'Disk26.Weighted.deduction' depends on axioms: [propext, Quot.sound, Classical.choice]
+'Disk26.Weighted.collect' depends on axioms: [propext, Quot.sound, Classical.choice]
+
+---- BridgeCertificate ----
+
+def Disk26.Bridge.Inside : Disk26.Place → Prop :=
+fun p => ∃ s ∈ Icc (-1) 1, dist p (Disk26.Bridge.route s) ≤ 1 / 50000
+structure Disk26.Bridge.Traversal : (ℝ → Disk26.Place) → Prop
+number of parameters: 1
+constructor:
+Disk26.Bridge.Traversal.mk : ∀ {p : ℝ → Disk26.Place},
+  ContinuousOn p (Icc (-1) 1) →
+    p (-1) = Disk26.Bridge.reflect.place Disk26.current →
+      p 1 = Disk26.current →
+        (∀ t ∈ Icc (-1) 1, Disk26.Legal (p t)) →
+          (∀ t ∈ Icc (-1) 1, Disk26.Bridge.Inside (p t)) → Disk26.Bridge.Traversal p
+fields:
+continuous : ContinuousOn p (Icc (-1) 1)
+start : p (-1) = Disk26.Bridge.reflect.place Disk26.current
+finish : p 1 = Disk26.current
+legal : ∀ t ∈ Icc (-1) 1, Disk26.Legal (p t)
+tube : ∀ t ∈ Icc (-1) 1, Disk26.Bridge.Inside (p t)
+structure Disk26.Bridge.Certificate : Prop
+number of parameters: 0
+constructor:
+Disk26.Bridge.Certificate.mk : Disk26.Bridge.Traversal Disk26.Bridge.route →
+  Disk26.Bridge.reflect.place Disk26.current ≠ Disk26.current →
+    Disk26.Bridge.reflect.place Disk26.Bridge.mid = Disk26.Bridge.mid →
+      Disk26.Bridge.mid Disk26.Sensitivity.focus = 1 / 2 →
+        Disk26.Legal Disk26.Bridge.mid →
+          Disk26.Exact Disk26.Bridge.mid Disk26.Sensitivity.retained →
+            Disk26.activeCount Disk26.Bridge.mid = 77 →
+              Disk26.Bridge.route 0 = Disk26.Bridge.mid →
+                (∀ (s t : ℝ),
+                    s ∈ Icc (-1) 1 →
+                      t ∈ Icc (-1) 1 →
+                        |s| < |t| → Disk26.score (Disk26.Bridge.route s) < Disk26.score (Disk26.Bridge.route t)) →
+                  (∀ t ∈ Icc (-1) 1, Disk26.score (Disk26.Bridge.route t) = Disk26.score Disk26.Bridge.mid ↔ t = 0) →
+                    (∀ (t : ℝ),
+                        |t| ∈ Ioo 0 1 →
+                          ∀ (e : Disk26.Edge), Disk26.ordered e → 0 < Disk26.slack (Disk26.Bridge.route t) e) →
+                      Disk26.score Disk26.Bridge.velocity = 0 ∧
+                          Disk26.Bridge.velocity Disk26.Sensitivity.focus = Disk26.Bridge.alpha →
+                        (∀ (p : Disk26.Place),
+                            Disk26.Legal p →
+                              p Disk26.Sensitivity.focus = 1 / 2 →
+                                dist p Disk26.Bridge.mid * (1 - 23112 * dist p Disk26.Bridge.mid) ≤
+                                  110 * (Disk26.score Disk26.Bridge.mid - Disk26.score p)) →
+                          IsGreatest Disk26.Bridge.attainable (Disk26.score Disk26.Bridge.mid) →
+                            (∀ (p : ℝ → Disk26.Place),
+                                Disk26.Bridge.Traversal p →
+                                  (∀ t ∈ Icc (-1) 1, Disk26.score Disk26.Bridge.mid ≤ Disk26.score (p t)) →
+                                    ∃ t ∈ Icc (-1) 1, p t = Disk26.Bridge.mid) →
+                              2635931768197604600991688 / 10 ^ 24 < Disk26.score Disk26.Bridge.mid ∧
+                                  Disk26.score Disk26.Bridge.mid < 2635931768197604600991689 / 10 ^ 24 →
+                                51316720003182194880 / 10 ^ 24 <
+                                      Disk26.score Disk26.current - Disk26.score Disk26.Bridge.mid ∧
+                                    Disk26.score Disk26.current - Disk26.score Disk26.Bridge.mid <
+                                      51316720003182194882 / 10 ^ 24 →
+                                  Disk26.Bridge.Certificate
+fields:
+path : Disk26.Bridge.Traversal Disk26.Bridge.route
+distinct : Disk26.Bridge.reflect.place Disk26.current ≠ Disk26.current
+reflected : Disk26.Bridge.reflect.place Disk26.Bridge.mid = Disk26.Bridge.mid
+symmetry_plane : Disk26.Bridge.mid Disk26.Sensitivity.focus = 1 / 2
+feasible : Disk26.Legal Disk26.Bridge.mid
+retained_contacts : Disk26.Exact Disk26.Bridge.mid Disk26.Sensitivity.retained
+contact_count : Disk26.activeCount Disk26.Bridge.mid = 77
+bottleneck : Disk26.Bridge.route 0 = Disk26.Bridge.mid
+ascent : ∀ (s t : ℝ),
+  s ∈ Icc (-1) 1 →
+    t ∈ Icc (-1) 1 → |s| < |t| → Disk26.score (Disk26.Bridge.route s) < Disk26.score (Disk26.Bridge.route t)
+single : ∀ t ∈ Icc (-1) 1, Disk26.score (Disk26.Bridge.route t) = Disk26.score Disk26.Bridge.mid ↔ t = 0
+strict : ∀ (t : ℝ), |t| ∈ Ioo 0 1 → ∀ (e : Disk26.Edge), Disk26.ordered e → 0 < Disk26.slack (Disk26.Bridge.route t) e
+stationary_direction : Disk26.score Disk26.Bridge.velocity = 0 ∧
+  Disk26.Bridge.velocity Disk26.Sensitivity.focus = Disk26.Bridge.alpha
+planar : ∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    p Disk26.Sensitivity.focus = 1 / 2 →
+      dist p Disk26.Bridge.mid * (1 - 23112 * dist p Disk26.Bridge.mid) ≤
+        110 * (Disk26.score Disk26.Bridge.mid - Disk26.score p)
+threshold : IsGreatest Disk26.Bridge.attainable (Disk26.score Disk26.Bridge.mid)
+mandatory : ∀ (p : ℝ → Disk26.Place),
+  Disk26.Bridge.Traversal p →
+    (∀ t ∈ Icc (-1) 1, Disk26.score Disk26.Bridge.mid ≤ Disk26.score (p t)) → ∃ t ∈ Icc (-1) 1, p t = Disk26.Bridge.mid
+digits : 2635931768197604600991688 / 10 ^ 24 < Disk26.score Disk26.Bridge.mid ∧
+  Disk26.score Disk26.Bridge.mid < 2635931768197604600991689 / 10 ^ 24
+height : 51316720003182194880 / 10 ^ 24 < Disk26.score Disk26.current - Disk26.score Disk26.Bridge.mid ∧
+  Disk26.score Disk26.current - Disk26.score Disk26.Bridge.mid < 51316720003182194882 / 10 ^ 24
+theorem Disk26.Bridge.double_ended : Disk26.Bridge.Certificate :=
+{ path := Disk26.Bridge.follows, distinct := Disk26.Bridge.endpoints_distinct, reflected := Disk26.Bridge.symmetric,
+  symmetry_plane := Disk26.Bridge.plane, feasible := Disk26.Bridge.legal_middle,
+  retained_contacts := Disk26.Bridge.exact_middle, contact_count := Disk26.Bridge.mid_count,
+  bottleneck := Disk26.Bridge.middle, ascent := fun x x_1 a b => Disk26.Bridge.increasing a b,
+  single := fun x => Disk26.Bridge.attained_once, strict := fun x => Disk26.Bridge.clear,
+  stationary_direction := ⟨Disk26.Bridge.stationary, Disk26.Bridge.abscissa⟩,
+  planar := fun x => Disk26.Bridge.strong_plane, threshold := Disk26.Bridge.maximin,
+  mandatory := fun x => Disk26.Bridge.compelled, digits := Disk26.Bridge.middle_interval,
+  height := Disk26.Bridge.barrier }
+'Disk26.Bridge.double_ended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.Bridge.maximin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.Bridge.clear' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+---- Circle26Final ----
+
+structure Disk26.Peak : Disk26.Place → Prop
+number of parameters: 1
+constructor:
+Disk26.Peak.mk : ∀ {p : Disk26.Place},
+  Disk26.Legal p → (∀ᶠ (q : Disk26.Place) in nhds p, Disk26.Legal q → Disk26.score q ≤ Disk26.score p) → Disk26.Peak p
+fields:
+legal : Disk26.Legal p
+maximal : ∀ᶠ (q : Disk26.Place) in nhds p, Disk26.Legal q → Disk26.score q ≤ Disk26.score p
+theorem Disk26.square_theorem : Disk26.SquareTheorem :=
+Disk26.assemble_square ⟨Disk26.final_result, Disk26.explicit_control⟩
+theorem Disk26.BooleanAudit.square_from_checks : Disk26.BooleanAudit.Checks → Disk26.SquareTheorem :=
+Disk26.BooleanAudit.square_reduction Disk26.RootTable.supports
+theorem Disk26.ExplicitReplay.assembled : Disk26.BooleanAudit.Checks → Disk26.SquareTheorem :=
+fun h => Disk26.assemble_square (Disk26.ExplicitReplay.reunited Disk26.RootTable.supports h)
+Disk26.loss_to_distance {p : Disk26.Place} (h : Disk26.Legal p)
+  (small : Disk26.score Disk26.current - Disk26.score p ≤ 1 / 20000000) :
+  ∃ v, dist (v.place p) Disk26.current ≤ 45 * (Disk26.score Disk26.current - Disk26.score p)
+Disk26.small_loss_global {p : Disk26.Place} (h : Disk26.Legal p)
+  (small : Disk26.score Disk26.current - Disk26.score p < 51529 / 82800000000) :
+  ∃ v,
+    dist (v.place p) Disk26.current < 227 / 4140000 ∧
+      dist (v.place p) Disk26.current ≤ 20000 / 227 * (Disk26.score Disk26.current - Disk26.score p)
+Disk26.optimal_ascent : Disk26.Accessible
+Disk26.high_local_is_global {p : Disk26.Place} (h : Disk26.Peak p) (good : 26359826 / 10000000 ≤ Disk26.score p) :
+  Disk26.Optimal p
+Disk26.six_decimal_location {p : Disk26.Place} (h : Disk26.Legal p) (u : 2635983 / 1000000 ≤ Disk26.score p) :
+  ∃ v, dist (v.place p) Disk26.current < 4 / 1000000
+Disk26.twenty_decimal_location {p : Disk26.Place} (h : Disk26.Legal p)
+  (u : 263598308491760778318 / 10 ^ 20 ≤ Disk26.score p) : ∃ v, dist (v.place p) Disk26.current < 3 / 10 ^ 19
+'Disk26.square_theorem' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.BooleanAudit.square_from_checks' depends on axioms: [propext, Quot.sound, Classical.choice]
+'Disk26.ExplicitReplay.assembled' depends on axioms: [propext, Quot.sound, Classical.choice]
+'Disk26.loss_to_distance' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.small_loss_global' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.optimal_ascent' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.high_local_is_global' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.six_decimal_location' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.twenty_decimal_location' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+theorem Disk26.final_result : Disk26.Conclusions :=
+Disk26.consequences Disk26.parent_classification Disk26.RootTable.supports
+Disk26.optimal_iff_view (p : Disk26.Place) : Disk26.Optimal p ↔ ∃ v, v.place p = Disk26.current
+Disk26.unique_view {p : Disk26.Place} (h : Disk26.Optimal p) : ∃! v, v.place Disk26.current = p
+Disk26.labeled_count : Nat.card { p // Disk26.Optimal p } = 8 * Nat.factorial 26
+Disk26.contact_counts {p : Disk26.Place} (h : Disk26.Optimal p) :
+  Disk26.activeCount p = 78 ∧ Disk26.number p true = 58 ∧ Disk26.number p false = 20
+Disk26.gap_controls_position :
+  ∃ c,
+    0 < c ∧
+      ∀ (p : Disk26.Place),
+        Disk26.Legal p → ∃ v, c * dist (v.place p) Disk26.current ≤ Disk26.score Disk26.current - Disk26.score p
+Disk26.near_maximum :
+  ∃ δ,
+    0 < δ ∧
+      ∀ (p : Disk26.Place),
+        Disk26.Legal p →
+          Disk26.score Disk26.current - Disk26.score p < δ →
+            ∃ v, dist (v.place p) Disk26.current ≤ 45 * (Disk26.score Disk26.current - Disk26.score p)
+theorem Disk26.BooleanAudit.final_from_checks : Disk26.BooleanAudit.Checks → Disk26.Conclusions :=
+Disk26.BooleanAudit.full_argument Disk26.RootTable.supports
+theorem Disk26.OrbitReplay.assembled : Disk26.BooleanAudit.Checks → Disk26.Conclusions :=
+Disk26.OrbitReplay.rejoined Disk26.RootTable.supports
+'Disk26.BooleanAudit.final_from_checks' depends on axioms: [propext, Quot.sound, Classical.choice]
+'Disk26.OrbitReplay.assembled' depends on axioms: [propext, Quot.sound, Classical.choice]
+'Disk26.final_result' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.optimal_iff_view' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.unique_view' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.labeled_count' depends on axioms: [Quot.sound, propext, Classical.choice, Lean.ofReduceBool]
+'Disk26.contact_counts' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.gap_controls_position' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.near_maximum' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+SAME Disk26.optimal_iff_view 526 closed Boolean names
+SAME Disk26.euclidean_unique 526 closed Boolean names
+SAME Disk26.final_result 526 closed Boolean names
+SAME Disk26.square_theorem 526 closed Boolean names
+SAME Disk26.high_local_is_global 526 closed Boolean names
+PURE Disk26.path_barrier no native decisions
+PURE Disk26.gap_lower no native decisions
+PURE Disk26.BooleanAudit.final_from_checks no native decisions
+PURE Disk26.BooleanAudit.square_from_checks no native decisions
+elapsed 100.11 peak 1979012
+
+---- ModulusFacts ----
+
+structure Disk26.Sensitivity.SharpFacts : Prop
+number of parameters: 0
+constructor:
+Disk26.Sensitivity.SharpFacts.mk : (∀ (d : ℝ), 0 ≤ d → d ≤ 1 / 10000000000 → Disk26.Sensitivity.Envelope d) →
+  Disk26.Sensitivity.curve 0 = Disk26.current →
+    ContinuousOn Disk26.Sensitivity.curve (Icc 0 (1 / 10000000000)) →
+      (∀ (a b : ℝ),
+          Disk26.Sensitivity.Budget a →
+            Disk26.Sensitivity.Budget b →
+              a ≤ b →
+                42 * (b - a) ≤ Disk26.Sensitivity.modulus b - Disk26.Sensitivity.modulus a ∧
+                  Disk26.Sensitivity.modulus b - Disk26.Sensitivity.modulus a ≤ 45 * (b - a)) →
+        Tendsto (fun d => Disk26.Sensitivity.modulus d / d) (𝓝[>] 0) (𝓝 Disk26.Sensitivity.K) →
+          ↑Disk26.Sensitivity.floorK / ↑Disk26.Sensitivity.P < Disk26.Sensitivity.K ∧
+              Disk26.Sensitivity.K < (↑Disk26.Sensitivity.floorK + 1) / ↑Disk26.Sensitivity.P →
+            Disk26.Sensitivity.P = 10 ^ 1000 →
+              4353692459430605195971236676316356950783 / 10 ^ 38 < Disk26.Sensitivity.K ∧
+                  Disk26.Sensitivity.K < 4353692459430605195971236676316356950784 / 10 ^ 38 →
+                (∀ (v : Disk26.Place),
+                    Disk26.Sensitivity.InCone v → dist v 0 ≤ Disk26.Sensitivity.K * -Disk26.score v) →
+                  (∀ (v : Disk26.Place),
+                      Disk26.Sensitivity.InCone v →
+                        (dist v 0 = Disk26.Sensitivity.K * -Disk26.score v ↔
+                          ∃ t, 0 ≤ t ∧ v = t • Disk26.Sensitivity.column Disk26.Sensitivity.special)) →
+                    Disk26.RootTable.table.edge Disk26.Sensitivity.special = Disk26.link 21 24 →
+                      Disk26.Sensitivity.retained.Nodup ∧
+                          Disk26.Sensitivity.retained.length = 77 ∧
+                            (List.filter Disk26.diskEdge Disk26.Sensitivity.retained).length = 57 ∧
+                              (List.filter (fun e => !Disk26.diskEdge e) Disk26.Sensitivity.retained).length = 20 →
+                        (∀ (ε : ℝ),
+                            0 < ε →
+                              ∃ q,
+                                Disk26.Legal q ∧
+                                  0 < Disk26.score Disk26.current - Disk26.score q ∧
+                                    Disk26.score Disk26.current - Disk26.score q < ε ∧
+                                      ¬Disk26.Optimal q ∧
+                                        Disk26.activeCount q = 77 ∧
+                                          ∀ (u : Disk26.View),
+                                            42 * (Disk26.score Disk26.current - Disk26.score q) ≤
+                                              dist (u.place q) Disk26.current) →
+                          Disk26.Sensitivity.SharpFacts
+fields:
+law : ∀ (d : ℝ), 0 ≤ d → d ≤ 1 / 10000000000 → Disk26.Sensitivity.Envelope d
+initial : Disk26.Sensitivity.curve 0 = Disk26.current
+path : ContinuousOn Disk26.Sensitivity.curve (Icc 0 (1 / 10000000000))
+rate : ∀ (a b : ℝ),
+  Disk26.Sensitivity.Budget a →
+    Disk26.Sensitivity.Budget b →
+      a ≤ b →
+        42 * (b - a) ≤ Disk26.Sensitivity.modulus b - Disk26.Sensitivity.modulus a ∧
+          Disk26.Sensitivity.modulus b - Disk26.Sensitivity.modulus a ≤ 45 * (b - a)
+limit : Tendsto (fun d => Disk26.Sensitivity.modulus d / d) (𝓝[>] 0) (𝓝 Disk26.Sensitivity.K)
+number : ↑Disk26.Sensitivity.floorK / ↑Disk26.Sensitivity.P < Disk26.Sensitivity.K ∧
+  Disk26.Sensitivity.K < (↑Disk26.Sensitivity.floorK + 1) / ↑Disk26.Sensitivity.P
+digit_count : Disk26.Sensitivity.P = 10 ^ 1000
+coarse : 4353692459430605195971236676316356950783 / 10 ^ 38 < Disk26.Sensitivity.K ∧
+  Disk26.Sensitivity.K < 4353692459430605195971236676316356950784 / 10 ^ 38
+linear : ∀ (v : Disk26.Place), Disk26.Sensitivity.InCone v → dist v 0 ≤ Disk26.Sensitivity.K * -Disk26.score v
+only : ∀ (v : Disk26.Place),
+  Disk26.Sensitivity.InCone v →
+    (dist v 0 = Disk26.Sensitivity.K * -Disk26.score v ↔
+      ∃ t, 0 ≤ t ∧ v = t • Disk26.Sensitivity.column Disk26.Sensitivity.special)
+active : Disk26.RootTable.table.edge Disk26.Sensitivity.special = Disk26.link 21 24
+retained_size : Disk26.Sensitivity.retained.Nodup ∧
+  Disk26.Sensitivity.retained.length = 77 ∧
+    (List.filter Disk26.diskEdge Disk26.Sensitivity.retained).length = 57 ∧
+      (List.filter (fun e => !Disk26.diskEdge e) Disk26.Sensitivity.retained).length = 20
+no_positive_tolerance : ∀ (ε : ℝ),
+  0 < ε →
+    ∃ q,
+      Disk26.Legal q ∧
+        0 < Disk26.score Disk26.current - Disk26.score q ∧
+          Disk26.score Disk26.current - Disk26.score q < ε ∧
+            ¬Disk26.Optimal q ∧
+              Disk26.activeCount q = 77 ∧
+                ∀ (u : Disk26.View),
+                  42 * (Disk26.score Disk26.current - Disk26.score q) ≤ dist (u.place q) Disk26.current
+'Disk26.Sensitivity.derive' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+---- ModulusReduction ----
+
+structure Disk26.Sensitivity.Envelope : ℝ → Prop
+number of parameters: 1
+constructor:
+Disk26.Sensitivity.Envelope.mk : ∀ {d : ℝ},
+  Disk26.Legal (Disk26.Sensitivity.curve d) ∧
+      Disk26.score Disk26.current - Disk26.score (Disk26.Sensitivity.curve d) = d →
+    (∀ (u : Disk26.View), Disk26.Sensitivity.modulus d ≤ dist (u.place (Disk26.Sensitivity.curve d)) Disk26.current) →
+      IsLeast {r | Disk26.Sensitivity.Uniform d r} (Disk26.Sensitivity.modulus d) →
+        (∀ (p : Disk26.Place), Disk26.Sensitivity.Admissible d p → Disk26.Sensitivity.Comparison d p) →
+          (∀ (p : Disk26.Place),
+              Disk26.Sensitivity.Admissible d p →
+                ((∀ (v : Disk26.View), Disk26.Sensitivity.modulus d ≤ dist (v.place p) Disk26.current) ↔
+                  ∃ u, u.place p = Disk26.Sensitivity.curve d)) →
+            Disk26.Sensitivity.modulus d = Disk26.current (Disk26.X 22) - Disk26.Sensitivity.curve d (Disk26.X 22) →
+              |Disk26.Sensitivity.modulus d - Disk26.Sensitivity.K * d| ≤ 3000000000 * d ^ 2 →
+                (0 < d →
+                    Disk26.Exact (Disk26.Sensitivity.curve d) Disk26.Sensitivity.retained ∧
+                      Disk26.activeCount (Disk26.Sensitivity.curve d) = 77 ∧
+                        0 < Disk26.slack (Disk26.Sensitivity.curve d) (Disk26.link 21 24)) →
+                  Disk26.Sensitivity.Envelope d
+fields:
+exact_loss : Disk26.Legal (Disk26.Sensitivity.curve d) ∧
+  Disk26.score Disk26.current - Disk26.score (Disk26.Sensitivity.curve d) = d
+attained : ∀ (u : Disk26.View),
+  Disk26.Sensitivity.modulus d ≤ dist (u.place (Disk26.Sensitivity.curve d)) Disk26.current
+least : IsLeast {r | Disk26.Sensitivity.Uniform d r} (Disk26.Sensitivity.modulus d)
+comparison : ∀ (p : Disk26.Place), Disk26.Sensitivity.Admissible d p → Disk26.Sensitivity.Comparison d p
+equality : ∀ (p : Disk26.Place),
+  Disk26.Sensitivity.Admissible d p →
+    ((∀ (v : Disk26.View), Disk26.Sensitivity.modulus d ≤ dist (v.place p) Disk26.current) ↔
+      ∃ u, u.place p = Disk26.Sensitivity.curve d)
+projection : Disk26.Sensitivity.modulus d = Disk26.current (Disk26.X 22) - Disk26.Sensitivity.curve d (Disk26.X 22)
+quadratic : |Disk26.Sensitivity.modulus d - Disk26.Sensitivity.K * d| ≤ 3000000000 * d ^ 2
+contacts : 0 < d →
+  Disk26.Exact (Disk26.Sensitivity.curve d) Disk26.Sensitivity.retained ∧
+    Disk26.activeCount (Disk26.Sensitivity.curve d) = 77 ∧
+      0 < Disk26.slack (Disk26.Sensitivity.curve d) (Disk26.link 21 24)
+'Disk26.Sensitivity.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+---- SensitivityFinal ----
+
+Disk26.exact_modulus {d : ℝ} (h : 0 ≤ d) (u : d ≤ 1 / 10000000000) : Disk26.Sensitivity.Envelope d
+Disk26.sharp_uniform {d : ℝ} (h : 0 ≤ d) (u : d ≤ 1 / 10000000000) :
+  IsLeast
+    {r |
+      ∀ (p : Disk26.Place),
+        Disk26.Legal p ∧ Disk26.score Disk26.current - Disk26.score p ≤ d → ∃ w, dist (w.place p) Disk26.current ≤ r}
+    (Disk26.Sensitivity.modulus d)
+Disk26.worst_case {d : ℝ} (h : 0 ≤ d) (u : d ≤ 1 / 10000000000) {p : Disk26.Place} (a : Disk26.Legal p)
+  (b : Disk26.score Disk26.current - Disk26.score p ≤ d) :
+  (∀ (v : Disk26.View), Disk26.Sensitivity.modulus d ≤ dist (v.place p) Disk26.current) ↔
+    ∃ v, v.place p = Disk26.Sensitivity.curve d
+Disk26.Sensitivity.digits :
+  4353692459430605195971236676316356950783 / 10 ^ 38 < Disk26.Sensitivity.K ∧
+    Disk26.Sensitivity.K < 4353692459430605195971236676316356950784 / 10 ^ 38
+Disk26.Sensitivity.derivative_right :
+  Filter.Tendsto (fun d => Disk26.Sensitivity.modulus d / d) (nhdsWithin 0 (Set.Ioi 0)) (nhds Disk26.Sensitivity.K)
+Disk26.Sensitivity.arbitrary_loss (ε : ℝ) (p : 0 < ε) :
+  ∃ q,
+    Disk26.Legal q ∧
+      0 < Disk26.score Disk26.current - Disk26.score q ∧
+        Disk26.score Disk26.current - Disk26.score q < ε ∧
+          ¬Disk26.Optimal q ∧
+            Disk26.activeCount q = 77 ∧
+              ∀ (u : Disk26.View), 42 * (Disk26.score Disk26.current - Disk26.score q) ≤ dist (u.place q) Disk26.current
+theorem Disk26.BooleanAudit.sharp_from_checks : Disk26.BooleanAudit.Checks → Disk26.Sensitivity.SharpFacts :=
+fun h => Disk26.Sensitivity.derive (Disk26.BooleanAudit.square_from_checks h).quantitative
+'Disk26.Sensitivity.derive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.sharp_facts' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.sharp_uniform' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.worst_case' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.BooleanAudit.sharp_from_checks' depends on axioms: [propext, Quot.sound, Classical.choice]
+'Disk26.Sensitivity.derivative_right' depends on axioms: [Quot.sound, propext, Classical.choice]
+'Disk26.Sensitivity.arbitrary_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+SAME Disk26.sharp_facts 526 closed Boolean names
+PURE Disk26.BooleanAudit.sharp_from_checks no native decisions
+
+---- SquareConsequences ----
+
+def Disk26.Accessible : Prop :=
+∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    Disk26.score Disk26.current - Disk26.score p ≤ 1 / 2000000 →
+      ¬Disk26.Optimal p →
+        ∃ v,
+          Continuous (Disk26.Rope.join v p) ∧
+            Disk26.Rope.join v p 0 = p ∧
+              Disk26.Optimal (Disk26.Rope.join v p 1) ∧
+                (∀ t ∈ Set.Icc 0 1, Disk26.Legal (Disk26.Rope.join v p t)) ∧
+                  StrictMonoOn (fun t => Disk26.score (Disk26.Rope.join v p t)) (Set.Icc 0 1)
+structure Disk26.Quantitative : Prop
+number of parameters: 0
+constructor:
+Disk26.Quantitative.mk : (∀ (p : Disk26.Place),
+    Disk26.Legal p →
+      (∀ (v : Disk26.View), 227 / 4140000 ≤ dist (v.place p) Disk26.current) →
+        51529 / 82800000000 ≤ Disk26.score Disk26.current - Disk26.score p) →
+  (∀ (p : Disk26.Place),
+      Disk26.Legal p →
+        Disk26.score Disk26.current - Disk26.score p < 51529 / 82800000000 →
+          ∃ v,
+            dist (v.place p) Disk26.current < 227 / 4140000 ∧
+              dist (v.place p) Disk26.current ≤ 20000 / 227 * (Disk26.score Disk26.current - Disk26.score p)) →
+    (∀ (p : Disk26.Place),
+        Disk26.Legal p →
+          Disk26.score Disk26.current - Disk26.score p ≤ 1 / 20000000 →
+            ∃ v, dist (v.place p) Disk26.current ≤ 45 * (Disk26.score Disk26.current - Disk26.score p)) →
+      (∀ (p : Disk26.Place),
+          Disk26.Legal p →
+            ∃ v, 51529 / 82800000000 * dist (v.place p) Disk26.current ≤ Disk26.score Disk26.current - Disk26.score p) →
+        Disk26.Quantitative
+fields:
+distant : ∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    (∀ (v : Disk26.View), 227 / 4140000 ≤ dist (v.place p) Disk26.current) →
+      51529 / 82800000000 ≤ Disk26.score Disk26.current - Disk26.score p
+localizes : ∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    Disk26.score Disk26.current - Disk26.score p < 51529 / 82800000000 →
+      ∃ v,
+        dist (v.place p) Disk26.current < 227 / 4140000 ∧
+          dist (v.place p) Disk26.current ≤ 20000 / 227 * (Disk26.score Disk26.current - Disk26.score p)
+high_precision : ∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    Disk26.score Disk26.current - Disk26.score p ≤ 1 / 20000000 →
+      ∃ v, dist (v.place p) Disk26.current ≤ 45 * (Disk26.score Disk26.current - Disk26.score p)
+uniform : ∀ (p : Disk26.Place),
+  Disk26.Legal p →
+    ∃ v, 51529 / 82800000000 * dist (v.place p) Disk26.current ≤ Disk26.score Disk26.current - Disk26.score p
+structure Disk26.SquareTheorem : Prop
+number of parameters: 0
+constructor:
+Disk26.SquareTheorem.mk : Disk26.Conclusions →
+  Disk26.Quantitative →
+    Disk26.Accessible →
+      (∀ (p : Disk26.Place), Disk26.Peak p → 26359826 / 10000000 ≤ Disk26.score p → Disk26.Optimal p) →
+        (∀ (p : Disk26.Place),
+            Disk26.Legal p → 2635983 / 1000000 ≤ Disk26.score p → ∃ v, dist (v.place p) Disk26.current < 4 / 1000000) →
+          (∀ (p : Disk26.Place),
+              Disk26.Legal p →
+                263598308491760778318 / 10 ^ 20 ≤ Disk26.score p → ∃ v, dist (v.place p) Disk26.current < 3 / 10 ^ 19) →
+            Disk26.SquareTheorem
+fields:
+classification : Disk26.Conclusions
+quantitative : Disk26.Quantitative
+path : Disk26.Accessible
+local_to_global : ∀ (p : Disk26.Place), Disk26.Peak p → 26359826 / 10000000 ≤ Disk26.score p → Disk26.Optimal p
+six_places : ∀ (p : Disk26.Place),
+  Disk26.Legal p → 2635983 / 1000000 ≤ Disk26.score p → ∃ v, dist (v.place p) Disk26.current < 4 / 1000000
+twenty_places : ∀ (p : Disk26.Place),
+  Disk26.Legal p → 263598308491760778318 / 10 ^ 20 ≤ Disk26.score p → ∃ v, dist (v.place p) Disk26.current < 3 / 10 ^ 19
+Disk26.BooleanAudit.square_reduction (rows : ∀ (c : Disk26.Coord), Disk26.RootTable.table.signedBounds c)
+  (checks : Disk26.BooleanAudit.Checks) : Disk26.SquareTheorem
+'Disk26.assemble_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.BooleanAudit.square_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+---- Sharpness ----
+
+Disk26.gap_lower {p : Disk26.Place} (hp : Disk26.Legal p) :
+  dist p Disk26.current * (227 / 10000 - 207 * dist p Disk26.current) ≤ Disk26.score Disk26.current - Disk26.score p
+Disk26.within_ten_thousandth {p : Disk26.Place} (hp : Disk26.Legal p) (near : dist p Disk26.current ≤ 1 / 10000) :
+  dist p Disk26.current ≤ 500 * (Disk26.score Disk26.current - Disk26.score p)
+Disk26.within_millionth {p : Disk26.Place} (hp : Disk26.Legal p) (near : dist p Disk26.current ≤ 1 / 1000000) :
+  dist p Disk26.current ≤ 45 * (Disk26.score Disk26.current - Disk26.score p)
+Disk26.path_barrier (p : ℝ → Disk26.Place) (ct : ContinuousOn p (Set.Icc 0 1)) (start : p 0 = Disk26.current)
+  (valid : ∀ t ∈ Set.Icc 0 1, Disk26.Legal (p t))
+  (leaves : ∃ t ∈ Set.Icc 0 1, 227 / 4140000 ≤ dist (p t) Disk26.current) :
+  ∃ u ∈ Set.Icc 0 1,
+    dist (p u) Disk26.current = 227 / 4140000 ∧ 51529 / 82800000000 ≤ Disk26.score Disk26.current - Disk26.score (p u)
+Disk26.path_control (p : ℝ → Disk26.Place) (ct : ContinuousOn p (Set.Icc 0 1)) (start : p 0 = Disk26.current)
+  (valid : ∀ t ∈ Set.Icc 0 1, Disk26.Legal (p t))
+  (floor : ∀ t ∈ Set.Icc 0 1, Disk26.score Disk26.current - Disk26.score (p t) < 51529 / 82800000000) (t : ℝ) :
+  t ∈ Set.Icc 0 1 →
+    dist (p t) Disk26.current < 227 / 4140000 ∧
+      dist (p t) Disk26.current ≤ 20000 / 227 * (Disk26.score Disk26.current - Disk26.score (p t))
+'Disk26.gap_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.within_ten_thousandth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.within_millionth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.path_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.path_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+elapsed 7.03 peak 1173428
+
+---- Circle26Unique ----
+
+structure Disk26.View : Type
+number of parameters: 0
+constructor:
+Disk26.View.mk : Equiv.Perm Disk26.Idx → Bool → Bool → Bool → Disk26.View
+fields:
+perm : Equiv.Perm Disk26.Idx
+swap : Bool
+flipX : Bool
+flipY : Bool
+def Disk26.View.place : Disk26.View → Disk26.Place → Disk26.Place :=
+fun v p c =>
+  let i := v.perm c.1;
+  let x := if v.swap = true then p (Disk26.Y i) else p (Disk26.X i);
+  let y := if v.swap = true then p (Disk26.X i) else p (Disk26.Y i);
+  if c.2 = 0 then if v.flipX = true then 1 - x else x
+  else if c.2 = 1 then if v.flipY = true then 1 - y else y else p (Disk26.R i)
+def Disk26.Optimal : Disk26.Place → Prop :=
+fun p => Disk26.Legal p ∧ ∀ (z : Disk26.Place), Disk26.Legal z → Disk26.score z ≤ Disk26.score p
+theorem Disk26.unique_up_to_symmetry : ∀ {p : Disk26.Place}, Disk26.Optimal p → ∃ v, v.place p = Disk26.current :=
+fun {p} m => Disk26.unique_of_parents Disk26.parent_classification m
+Disk26.optimal_iff_view (p : Disk26.Place) : Disk26.Optimal p ↔ ∃ v, v.place p = Disk26.current
+Disk26.contact_rigidity {p : Disk26.Place} (h : Disk26.Legal p) (t : Disk26.Attains p Disk26.reference) :
+  p = Disk26.current
+Disk26.all_optima_have_78 {p : Disk26.Place} (m : Disk26.Optimal p) : Disk26.activeCount p = 78
+Disk26.strict_outside_orbit {p : Disk26.Place} (h : Disk26.Legal p)
+  (z : ∀ (v : Disk26.View), v.place p ≠ Disk26.current) : Disk26.score p < Disk26.score Disk26.current
+'Disk26.uniqueness_of_checks' depends on axioms: [propext, Quot.sound, Classical.choice]
+'Disk26.unique_up_to_symmetry' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.optimal_iff_view' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.contact_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.all_optima_have_78' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.strict_outside_orbit' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+
+---- Initial optimality theorem and direct native calls ----
+
+Lean 4.8.0   |   First end-to-end check   |   14 December 2026, Beijing
+
+def Disk26.Legal : Disk26.Place → Prop :=
+fun p => (∀ (i : Disk26.Idx), 0 ≤ p (Disk26.R i)) ∧ ∀ (e : Disk26.Edge), Disk26.ordered e → 0 ≤ Disk26.slack p e
+def Disk26.Optimal : Disk26.Place → Prop :=
+fun p => Disk26.Legal p ∧ ∀ (z : Disk26.Place), Disk26.Legal z → Disk26.score z ≤ Disk26.score p
+def Disk26.ReferenceRoot : Disk26.Place → Prop :=
+fun p => Disk26.InReferenceBox p ∧ Disk26.Legal p ∧ Disk26.Positive p ∧ Disk26.Exact p Disk26.reference
+def Disk26.InUnitSquare : (Fin 26 → ℝ) → (Fin 26 → ℝ) → (Fin 26 → ℝ) → Prop :=
+fun x y r =>
+  (∀ (i : Fin 26), 0 ≤ r i ∧ r i ≤ x i ∧ x i + r i ≤ 1 ∧ r i ≤ y i ∧ y i + r i ≤ 1) ∧
+    ∀ (i j : Fin 26), i ≠ j → (r i + r j) ^ 2 ≤ (x i - x j) ^ 2 + (y i - y j) ^ 2
+PowerDiagram.Trace.Chart.atlas_closed : PowerDiagram.Trace.Chart.Complete PowerDiagram.Trace.Chart.atlas
+PowerDiagram.Search.exhaustive :
+  PowerDiagram.Search.RangeOK PowerDiagram.Trace.Chart.atlas.key PowerDiagram.Search.rates 0 501098
+    PowerDiagram.Search.assignments
+Disk26.Output.links :
+  PowerDiagram.Search.Rows.test PowerDiagram.Trace.Chart.atlas.key Disk26.Output.ledger_survivors
+      PowerDiagram.Search.assignments =
+    true
+Disk26.Output.ledger_size : (List.map Disk26.Output.size Disk26.Output.ledger_survivors).sum = 741396
+Disk26.every_candidate_reached : Disk26.Output.Reaches Disk26.Output.ledger_survivors
+Disk26.every_candidate_classified : Disk26.ScanCoverage
+Disk26.reference_solution :
+  ∃ p,
+    Disk26.ReferenceRoot p ∧
+      Disk26.Optimal p ∧
+        Disk26.activeCount p = 78 ∧
+          (List.filter Disk26.diskEdge Disk26.reference).length = 58 ∧
+            (List.filter (fun e => !Disk26.diskEdge e) Disk26.reference).length = 20 ∧
+              Disk26.lo < Disk26.score p ∧ Disk26.score p < Disk26.hi
+Disk26.global_bound (p : Disk26.Place) (h : Disk26.Legal p) : Disk26.score p ≤ Disk26.score Disk26.current
+Disk26.unit_square :
+  ∃ x y r,
+    Disk26.InUnitSquare x y r ∧
+      (∀ (i : Fin 26), 0 < r i) ∧
+        Disk26.Coords.form x y r = Disk26.current ∧
+          2635983084917607783186569 / 10 ^ 24 < ∑ i : Fin 26, r i ∧
+            ∑ i : Fin 26, r i < 2635983084917607783186570 / 10 ^ 24 ∧
+              ∀ (x' y' r' : Fin 26 → ℝ), Disk26.InUnitSquare x' y' r' → ∑ i : Fin 26, r' i ≤ ∑ i : Fin 26, r i
+Disk26.every_realization {p : Disk26.Place} (h : Disk26.Legal p) (t : Disk26.Attains p Disk26.reference) :
+  Disk26.Optimal p
+Disk26.maximum_value : IsGreatest {s | ∃ p, Disk26.Legal p ∧ Disk26.score p = s} (Disk26.score Disk26.current)
+Disk26.gap_zero : sSup {s | ∃ p, Disk26.Legal p ∧ Disk26.score p = s} - Disk26.score Disk26.current = 0
+theorem Disk26.current_optimal : Disk26.Optimal Disk26.current :=
+Disk26.after_trials Disk26.every_candidate_reached
+'Disk26.current_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.current_score' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.current_contact_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Disk26.optimal_of_checks' depends on axioms: [propext, Quot.sound, Classical.choice]
+'PowerDiagram.Trace.Chart.atlas_closed' depends on axioms: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool]
+'PowerDiagram.Search.exhaustive' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.Output.links' depends on axioms: [propext, Lean.ofReduceBool]
+'Disk26.Output.ledger_valid' depends on axioms: [propext, Quot.sound, Classical.choice, Lean.ofReduceBool]
+'Disk26.every_candidate_reached' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.current_optimal' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.reference_solution' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.unit_square' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.every_realization' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+'Disk26.gap_zero' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+elapsed 23.85 peak 1955960
+
+
+Additional statements
+
+Disk26.Precision.optimum_digits :
+  let m := sSup {s | ∃ p, Disk26.Legal p ∧ Disk26.score p = s};
+  ↑Disk26.Precision.digits / 10 ^ 1017 < m ∧ m < (↑Disk26.Precision.digits + 1) / 10 ^ 1017
+'Disk26.Precision.optimum_digits' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+Disk26.euclidean :
+  ∃ X Y R,
+    (∀ (i : Fin 26), 0 < R i ∧ R i ≤ X i ∧ X i ≤ 1 - R i ∧ R i ≤ Y i ∧ Y i ≤ 1 - R i) ∧
+      (∀ (i j : Fin 26), i ≠ j → R i + R j ≤ √((X i - X j) ^ 2 + (Y i - Y j) ^ 2)) ∧
+        2635983084917607783186569 / 10 ^ 24 < ∑ i : Fin 26, R i ∧
+          ∑ i : Fin 26, R i < 2635983084917607783186570 / 10 ^ 24 ∧
+            ∀ (x y r : Fin 26 → ℝ),
+              (∀ (i : Fin 26), 0 ≤ r i ∧ r i ≤ x i ∧ x i ≤ 1 - r i ∧ r i ≤ y i ∧ y i ≤ 1 - r i) →
+                (∀ (i j : Fin 26), i ≠ j → r i + r j ≤ √((x i - x j) ^ 2 + (y i - y j) ^ 2)) →
+                  ∑ i : Fin 26, r i ≤ ∑ i : Fin 26, R i
+'Disk26.euclidean' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
+
+
+Checks on the computation dependencies
+
+PASS ScoreDigits
+PASS GlobalPrecision
+All 526 native references accounted for in 524 modules.
+PASS ProofDependencies
+PASS MutationChecks
+PASS 1017-place endpoints agree with Lean
+
+
+Dependencies 44032
+AXIOM Classical.choice
+AXIOM Lean.ofReduceBool
+AXIOM Lean.trustCompiler
+AXIOM Quot.sound
+AXIOM propext
+COMPILER MARKER Lean.reduceBool
+NATIVE ChartAll PowerDiagram.Trace.Chart.atlas_zero
+NATIVE CheckZone000 PowerDiagram.Search.zone000_checked
+NATIVE CheckZone001 PowerDiagram.Search.zone001_checked
+NATIVE CheckZone002 PowerDiagram.Search.zone002_checked
+NATIVE CheckZone003 PowerDiagram.Search.zone003_checked
+NATIVE CheckZone004 PowerDiagram.Search.zone004_checked
+NATIVE CheckZone005 PowerDiagram.Search.zone005_checked
+NATIVE CheckZone006 PowerDiagram.Search.zone006_checked
+NATIVE CheckZone007 PowerDiagram.Search.zone007_checked
+NATIVE CheckZone008 PowerDiagram.Search.zone008_checked
+NATIVE CheckZone009 PowerDiagram.Search.zone009_checked
+NATIVE CheckZone010 PowerDiagram.Search.zone010_checked
+NATIVE CheckZone011 PowerDiagram.Search.zone011_checked
+NATIVE CheckZone012 PowerDiagram.Search.zone012_checked
+NATIVE CheckZone013 PowerDiagram.Search.zone013_checked
+NATIVE CheckZone014 PowerDiagram.Search.zone014_checked
+NATIVE CheckZone015 PowerDiagram.Search.zone015_checked
+NATIVE CheckZone016 PowerDiagram.Search.zone016_checked
+NATIVE CheckZone017 PowerDiagram.Search.zone017_checked
+NATIVE CheckZone018 PowerDiagram.Search.zone018_checked
+NATIVE CheckZone019 PowerDiagram.Search.zone019_checked
+NATIVE CheckZone020 PowerDiagram.Search.zone020_checked
+NATIVE CheckZone021 PowerDiagram.Search.zone021_checked
+NATIVE CheckZone022 PowerDiagram.Search.zone022_checked
+NATIVE CheckZone023 PowerDiagram.Search.zone023_checked
+NATIVE CheckZone024 PowerDiagram.Search.zone024_checked
+NATIVE CheckZone025 PowerDiagram.Search.zone025_checked
+NATIVE CheckZone026 PowerDiagram.Search.zone026_checked
+NATIVE CheckZone027 PowerDiagram.Search.zone027_checked
+NATIVE CheckZone028 PowerDiagram.Search.zone028_checked
+NATIVE CheckZone029 PowerDiagram.Search.zone029_checked
+NATIVE CheckZone030 PowerDiagram.Search.zone030_checked
+NATIVE CheckZone031 PowerDiagram.Search.zone031_checked
+NATIVE CheckZone032 PowerDiagram.Search.zone032_checked
+NATIVE CheckZone033 PowerDiagram.Search.zone033_checked
+NATIVE CheckZone034 PowerDiagram.Search.zone034_checked
+NATIVE CheckZone035 PowerDiagram.Search.zone035_checked
+NATIVE CheckZone036 PowerDiagram.Search.zone036_checked
+NATIVE CheckZone037 PowerDiagram.Search.zone037_checked
+NATIVE CheckZone038 PowerDiagram.Search.zone038_checked
+NATIVE CheckZone039 PowerDiagram.Search.zone039_checked
+NATIVE CheckZone040 PowerDiagram.Search.zone040_checked
+NATIVE CheckZone041 PowerDiagram.Search.zone041_checked
+NATIVE CheckZone042 PowerDiagram.Search.zone042_checked
+NATIVE CheckZone043 PowerDiagram.Search.zone043_checked
+NATIVE CheckZone044 PowerDiagram.Search.zone044_checked
+NATIVE CheckZone045 PowerDiagram.Search.zone045_checked
+NATIVE CheckZone046 PowerDiagram.Search.zone046_checked
+NATIVE CheckZone047 PowerDiagram.Search.zone047_checked
+NATIVE CheckZone048 PowerDiagram.Search.zone048_checked
+NATIVE CheckZone049 PowerDiagram.Search.zone049_checked
+NATIVE CheckZone050 PowerDiagram.Search.zone050_checked
+NATIVE CheckZone051 PowerDiagram.Search.zone051_checked
+NATIVE CheckZone052 PowerDiagram.Search.zone052_checked
+NATIVE CheckZone053 PowerDiagram.Search.zone053_checked
+NATIVE CheckZone054 PowerDiagram.Search.zone054_checked
+NATIVE CheckZone055 PowerDiagram.Search.zone055_checked
+NATIVE CheckZone056 PowerDiagram.Search.zone056_checked
+NATIVE CheckZone057 PowerDiagram.Search.zone057_checked
+NATIVE CheckZone058 PowerDiagram.Search.zone058_checked
+NATIVE CheckZone059 PowerDiagram.Search.zone059_checked
+NATIVE CheckZone060 PowerDiagram.Search.zone060_checked
+NATIVE CheckZone061 PowerDiagram.Search.zone061_checked
+NATIVE CheckZone062 PowerDiagram.Search.zone062_checked
+NATIVE CheckZone063 PowerDiagram.Search.zone063_checked
+NATIVE CheckZone064 PowerDiagram.Search.zone064_checked
+NATIVE CheckZone065 PowerDiagram.Search.zone065_checked
+NATIVE CheckZone066 PowerDiagram.Search.zone066_checked
+NATIVE CheckZone067 PowerDiagram.Search.zone067_checked
+NATIVE CheckZone068 PowerDiagram.Search.zone068_checked
+NATIVE CheckZone069 PowerDiagram.Search.zone069_checked
+NATIVE CheckZone070 PowerDiagram.Search.zone070_checked
+NATIVE CheckZone071 PowerDiagram.Search.zone071_checked
+NATIVE CheckZone072 PowerDiagram.Search.zone072_checked
+NATIVE CheckZone073 PowerDiagram.Search.zone073_checked
+NATIVE CheckZone074 PowerDiagram.Search.zone074_checked
+NATIVE CheckZone075 PowerDiagram.Search.zone075_checked
+NATIVE CheckZone076 PowerDiagram.Search.zone076_checked
+NATIVE CheckZone077 PowerDiagram.Search.zone077_checked
+NATIVE CheckZone078 PowerDiagram.Search.zone078_checked
+NATIVE CheckZone079 PowerDiagram.Search.zone079_checked
+NATIVE CheckZone080 PowerDiagram.Search.zone080_checked
+NATIVE CheckZone081 PowerDiagram.Search.zone081_checked
+NATIVE CheckZone082 PowerDiagram.Search.zone082_checked
+NATIVE CheckZone083 PowerDiagram.Search.zone083_checked
+NATIVE CheckZone084 PowerDiagram.Search.zone084_checked
+NATIVE CheckZone085 PowerDiagram.Search.zone085_checked
+NATIVE CheckZone086 PowerDiagram.Search.zone086_checked
+NATIVE CheckZone087 PowerDiagram.Search.zone087_checked
+NATIVE CheckZone088 PowerDiagram.Search.zone088_checked
+NATIVE CheckZone089 PowerDiagram.Search.zone089_checked
+NATIVE CheckZone090 PowerDiagram.Search.zone090_checked
+NATIVE CheckZone091 PowerDiagram.Search.zone091_checked
+NATIVE CheckZone092 PowerDiagram.Search.zone092_checked
+NATIVE CheckZone093 PowerDiagram.Search.zone093_checked
+NATIVE CheckZone094 PowerDiagram.Search.zone094_checked
+NATIVE CheckZone095 PowerDiagram.Search.zone095_checked
+NATIVE CheckZone096 PowerDiagram.Search.zone096_checked
+NATIVE CheckZone097 PowerDiagram.Search.zone097_checked
+NATIVE CheckZone098 PowerDiagram.Search.zone098_checked
+NATIVE CheckZone099 PowerDiagram.Search.zone099_checked
+NATIVE CheckZone100 PowerDiagram.Search.zone100_checked
+NATIVE CheckZone101 PowerDiagram.Search.zone101_checked
+NATIVE CheckZone102 PowerDiagram.Search.zone102_checked
+NATIVE CheckZone103 PowerDiagram.Search.zone103_checked
+NATIVE CheckZone104 PowerDiagram.Search.zone104_checked
+NATIVE CheckZone105 PowerDiagram.Search.zone105_checked
+NATIVE CheckZone106 PowerDiagram.Search.zone106_checked
+NATIVE CheckZone107 PowerDiagram.Search.zone107_checked
+NATIVE CheckZone108 PowerDiagram.Search.zone108_checked
+NATIVE CheckZone109 PowerDiagram.Search.zone109_checked
+NATIVE CheckZone110 PowerDiagram.Search.zone110_checked
+NATIVE CheckZone111 PowerDiagram.Search.zone111_checked
+NATIVE CheckZone112 PowerDiagram.Search.zone112_checked
+NATIVE CheckZone113 PowerDiagram.Search.zone113_checked
+NATIVE CheckZone114 PowerDiagram.Search.zone114_checked
+NATIVE CheckZone115 PowerDiagram.Search.zone115_checked
+NATIVE CheckZone116 PowerDiagram.Search.zone116_checked
+NATIVE CheckZone117 PowerDiagram.Search.zone117_checked
+NATIVE CheckZone118 PowerDiagram.Search.zone118_checked
+NATIVE CheckZone119 PowerDiagram.Search.zone119_checked
+NATIVE CheckZone120 PowerDiagram.Search.zone120_checked
+NATIVE CheckZone121 PowerDiagram.Search.zone121_checked
+NATIVE CheckZone122 PowerDiagram.Search.zone122_checked
+NATIVE CheckZone123 PowerDiagram.Search.zone123_checked
+NATIVE CheckZone124 PowerDiagram.Search.zone124_checked
+NATIVE CheckZone125 PowerDiagram.Search.zone125_checked
+NATIVE CheckZone126 PowerDiagram.Search.zone126_checked
+NATIVE CheckZone127 PowerDiagram.Search.zone127_checked
+NATIVE CheckZone128 PowerDiagram.Search.zone128_checked
+NATIVE CheckZone129 PowerDiagram.Search.zone129_checked
+NATIVE CheckZone130 PowerDiagram.Search.zone130_checked
+NATIVE CheckZone131 PowerDiagram.Search.zone131_checked
+NATIVE CheckZone132 PowerDiagram.Search.zone132_checked
+NATIVE CheckZone133 PowerDiagram.Search.zone133_checked
+NATIVE CheckZone134 PowerDiagram.Search.zone134_checked
+NATIVE CheckZone135 PowerDiagram.Search.zone135_checked
+NATIVE CheckZone136 PowerDiagram.Search.zone136_checked
+NATIVE CheckZone137 PowerDiagram.Search.zone137_checked
+NATIVE CheckZone138 PowerDiagram.Search.zone138_checked
+NATIVE CheckZone139 PowerDiagram.Search.zone139_checked
+NATIVE CheckZone140 PowerDiagram.Search.zone140_checked
+NATIVE CheckZone141 PowerDiagram.Search.zone141_checked
+NATIVE CheckZone142 PowerDiagram.Search.zone142_checked
+NATIVE CheckZone143 PowerDiagram.Search.zone143_checked
+NATIVE CheckZone144 PowerDiagram.Search.zone144_checked
+NATIVE CheckZone145 PowerDiagram.Search.zone145_checked
+NATIVE CheckZone146 PowerDiagram.Search.zone146_checked
+NATIVE CheckZone147 PowerDiagram.Search.zone147_checked
+NATIVE CheckZone148 PowerDiagram.Search.zone148_checked
+NATIVE CheckZone149 PowerDiagram.Search.zone149_checked
+NATIVE CheckZone150 PowerDiagram.Search.zone150_checked
+NATIVE CheckZone151 PowerDiagram.Search.zone151_checked
+NATIVE CheckZone152 PowerDiagram.Search.zone152_checked
+NATIVE CheckZone153 PowerDiagram.Search.zone153_checked
+NATIVE CheckZone154 PowerDiagram.Search.zone154_checked
+NATIVE CheckZone155 PowerDiagram.Search.zone155_checked
+NATIVE CheckZone156 PowerDiagram.Search.zone156_checked
+NATIVE CheckZone157 PowerDiagram.Search.zone157_checked
+NATIVE CheckZone158 PowerDiagram.Search.zone158_checked
+NATIVE CheckZone159 PowerDiagram.Search.zone159_checked
+NATIVE CheckZone160 PowerDiagram.Search.zone160_checked
+NATIVE CheckZone161 PowerDiagram.Search.zone161_checked
+NATIVE CheckZone162 PowerDiagram.Search.zone162_checked
+NATIVE CheckZone163 PowerDiagram.Search.zone163_checked
+NATIVE CheckZone164 PowerDiagram.Search.zone164_checked
+NATIVE CheckZone165 PowerDiagram.Search.zone165_checked
+NATIVE CheckZone166 PowerDiagram.Search.zone166_checked
+NATIVE CheckZone167 PowerDiagram.Search.zone167_checked
+NATIVE CheckZone168 PowerDiagram.Search.zone168_checked
+NATIVE CheckZone169 PowerDiagram.Search.zone169_checked
+NATIVE CheckZone170 PowerDiagram.Search.zone170_checked
+NATIVE CheckZone171 PowerDiagram.Search.zone171_checked
+NATIVE CheckZone172 PowerDiagram.Search.zone172_checked
+NATIVE CheckZone173 PowerDiagram.Search.zone173_checked
+NATIVE CheckZone174 PowerDiagram.Search.zone174_checked
+NATIVE CheckZone175 PowerDiagram.Search.zone175_checked
+NATIVE CheckZone176 PowerDiagram.Search.zone176_checked
+NATIVE CheckZone177 PowerDiagram.Search.zone177_checked
+NATIVE CheckZone178 PowerDiagram.Search.zone178_checked
+NATIVE CheckZone179 PowerDiagram.Search.zone179_checked
+NATIVE CheckZone180 PowerDiagram.Search.zone180_checked
+NATIVE CheckZone181 PowerDiagram.Search.zone181_checked
+NATIVE CheckZone182 PowerDiagram.Search.zone182_checked
+NATIVE CheckZone183 PowerDiagram.Search.zone183_checked
+NATIVE CheckZone184 PowerDiagram.Search.zone184_checked
+NATIVE CheckZone185 PowerDiagram.Search.zone185_checked
+NATIVE CheckZone186 PowerDiagram.Search.zone186_checked
+NATIVE CheckZone187 PowerDiagram.Search.zone187_checked
+NATIVE CheckZone188 PowerDiagram.Search.zone188_checked
+NATIVE CheckZone189 PowerDiagram.Search.zone189_checked
+NATIVE CheckZone190 PowerDiagram.Search.zone190_checked
+NATIVE CheckZone191 PowerDiagram.Search.zone191_checked
+NATIVE CheckZone192 PowerDiagram.Search.zone192_checked
+NATIVE CheckZone193 PowerDiagram.Search.zone193_checked
+NATIVE CheckZone194 PowerDiagram.Search.zone194_checked
+NATIVE CheckZone195 PowerDiagram.Search.zone195_checked
+NATIVE CheckZone196 PowerDiagram.Search.zone196_checked
+NATIVE CheckZone197 PowerDiagram.Search.zone197_checked
+NATIVE CheckZone198 PowerDiagram.Search.zone198_checked
+NATIVE CheckZone199 PowerDiagram.Search.zone199_checked
+NATIVE CheckZone200 PowerDiagram.Search.zone200_checked
+NATIVE CheckZone201 PowerDiagram.Search.zone201_checked
+NATIVE CheckZone202 PowerDiagram.Search.zone202_checked
+NATIVE CheckZone203 PowerDiagram.Search.zone203_checked
+NATIVE CheckZone204 PowerDiagram.Search.zone204_checked
+NATIVE CheckZone205 PowerDiagram.Search.zone205_checked
+NATIVE CheckZone206 PowerDiagram.Search.zone206_checked
+NATIVE CheckZone207 PowerDiagram.Search.zone207_checked
+NATIVE CheckZone208 PowerDiagram.Search.zone208_checked
+NATIVE CheckZone209 PowerDiagram.Search.zone209_checked
+NATIVE CheckZone210 PowerDiagram.Search.zone210_checked
+NATIVE CheckZone211 PowerDiagram.Search.zone211_checked
+NATIVE CheckZone212 PowerDiagram.Search.zone212_checked
+NATIVE CheckZone213 PowerDiagram.Search.zone213_checked
+NATIVE CheckZone214 PowerDiagram.Search.zone214_checked
+NATIVE CheckZone215 PowerDiagram.Search.zone215_checked
+NATIVE CheckZone216 PowerDiagram.Search.zone216_checked
+NATIVE CheckZone217 PowerDiagram.Search.zone217_checked
+NATIVE CheckZone218 PowerDiagram.Search.zone218_checked
+NATIVE CheckZone219 PowerDiagram.Search.zone219_checked
+NATIVE CheckZone220 PowerDiagram.Search.zone220_checked
+NATIVE CheckZone221 PowerDiagram.Search.zone221_checked
+NATIVE CheckZone222 PowerDiagram.Search.zone222_checked
+NATIVE CheckZone223 PowerDiagram.Search.zone223_checked
+NATIVE CheckZone224 PowerDiagram.Search.zone224_checked
+NATIVE CheckZone225 PowerDiagram.Search.zone225_checked
+NATIVE CheckZone226 PowerDiagram.Search.zone226_checked
+NATIVE CheckZone227 PowerDiagram.Search.zone227_checked
+NATIVE CheckZone228 PowerDiagram.Search.zone228_checked
+NATIVE CheckZone229 PowerDiagram.Search.zone229_checked
+NATIVE CheckZone230 PowerDiagram.Search.zone230_checked
+NATIVE CheckZone231 PowerDiagram.Search.zone231_checked
+NATIVE CheckZone232 PowerDiagram.Search.zone232_checked
+NATIVE CheckZone233 PowerDiagram.Search.zone233_checked
+NATIVE CheckZone234 PowerDiagram.Search.zone234_checked
+NATIVE CheckZone235 PowerDiagram.Search.zone235_checked
+NATIVE CheckZone236 PowerDiagram.Search.zone236_checked
+NATIVE CheckZone237 PowerDiagram.Search.zone237_checked
+NATIVE CheckZone238 PowerDiagram.Search.zone238_checked
+NATIVE CheckZone239 PowerDiagram.Search.zone239_checked
+NATIVE CheckZone240 PowerDiagram.Search.zone240_checked
+NATIVE CheckZone241 PowerDiagram.Search.zone241_checked
+NATIVE CheckZone242 PowerDiagram.Search.zone242_checked
+NATIVE CheckZone243 PowerDiagram.Search.zone243_checked
+NATIVE CheckZone244 PowerDiagram.Search.zone244_checked
+NATIVE CheckZone245 PowerDiagram.Search.zone245_checked
+NATIVE CheckZone246 PowerDiagram.Search.zone246_checked
+NATIVE CheckZone247 PowerDiagram.Search.zone247_checked
+NATIVE CheckZone248 PowerDiagram.Search.zone248_checked
+NATIVE CheckZone249 PowerDiagram.Search.zone249_checked
+NATIVE CheckZone250 PowerDiagram.Search.zone250_checked
+NATIVE CheckZone251 PowerDiagram.Search.zone251_checked
+NATIVE CheckZone252 PowerDiagram.Search.zone252_checked
+NATIVE CheckZone253 PowerDiagram.Search.zone253_checked
+NATIVE CheckZone254 PowerDiagram.Search.zone254_checked
+NATIVE CheckZone255 PowerDiagram.Search.zone255_checked
+NATIVE CheckZone256 PowerDiagram.Search.zone256_checked
+NATIVE CheckZone257 PowerDiagram.Search.zone257_checked
+NATIVE CheckZone258 PowerDiagram.Search.zone258_checked
+NATIVE CheckZone259 PowerDiagram.Search.zone259_checked
+NATIVE CheckZone260 PowerDiagram.Search.zone260_checked
+NATIVE CheckZone261 PowerDiagram.Search.zone261_checked
+NATIVE CheckZone262 PowerDiagram.Search.zone262_checked
+NATIVE CheckZone263 PowerDiagram.Search.zone263_checked
+NATIVE CheckZone264 PowerDiagram.Search.zone264_checked
+NATIVE CheckZone265 PowerDiagram.Search.zone265_checked
+NATIVE CheckZone266 PowerDiagram.Search.zone266_checked
+NATIVE CheckZone267 PowerDiagram.Search.zone267_checked
+NATIVE CheckZone268 PowerDiagram.Search.zone268_checked
+NATIVE CheckZone269 PowerDiagram.Search.zone269_checked
+NATIVE CheckZone270 PowerDiagram.Search.zone270_checked
+NATIVE CheckZone271 PowerDiagram.Search.zone271_checked
+NATIVE CheckZone272 PowerDiagram.Search.zone272_checked
+NATIVE CheckZone273 PowerDiagram.Search.zone273_checked
+NATIVE CheckZone274 PowerDiagram.Search.zone274_checked
+NATIVE CheckZone275 PowerDiagram.Search.zone275_checked
+NATIVE CheckZone276 PowerDiagram.Search.zone276_checked
+NATIVE CheckZone277 PowerDiagram.Search.zone277_checked
+NATIVE CheckZone278 PowerDiagram.Search.zone278_checked
+NATIVE CheckZone279 PowerDiagram.Search.zone279_checked
+NATIVE CheckZone280 PowerDiagram.Search.zone280_checked
+NATIVE CheckZone281 PowerDiagram.Search.zone281_checked
+NATIVE CheckZone282 PowerDiagram.Search.zone282_checked
+NATIVE CheckZone283 PowerDiagram.Search.zone283_checked
+NATIVE CheckZone284 PowerDiagram.Search.zone284_checked
+NATIVE CheckZone285 PowerDiagram.Search.zone285_checked
+NATIVE CheckZone286 PowerDiagram.Search.zone286_checked
+NATIVE LedgerBk17 PowerDiagram.Prices.Bk17.checked
+NATIVE LedgerBk18 PowerDiagram.Prices.Bk18.checked
+NATIVE LedgerBk19 PowerDiagram.Prices.Bk19.checked
+NATIVE ProofBatch000 Disk26.Output.tested000
+NATIVE ProofBatch001 Disk26.Output.tested001
+NATIVE ProofBatch002 Disk26.Output.tested002
+NATIVE ProofBatch003 Disk26.Output.tested003
+NATIVE ProofBatch004 Disk26.Output.tested004
+NATIVE ProofBatch005 Disk26.Output.tested005
+NATIVE ProofBatch006 Disk26.Output.tested006
+NATIVE ProofBatch007 Disk26.Output.tested007
+NATIVE ProofBatch008 Disk26.Output.tested008
+NATIVE ProofBatch009 Disk26.Output.tested009
+NATIVE ProofBatch010 Disk26.Output.tested010
+NATIVE ProofBatch011 Disk26.Output.tested011
+NATIVE ProofBatch012 Disk26.Output.tested012
+NATIVE ProofBatch013 Disk26.Output.tested013
+NATIVE ProofBatch014 Disk26.Output.tested014
+NATIVE ProofBatch015 Disk26.Output.tested015
+NATIVE ProofBatch016 Disk26.Output.tested016
+NATIVE ProofBatch017 Disk26.Output.tested017
+NATIVE ProofBatch018 Disk26.Output.tested018
+NATIVE ProofBatch019 Disk26.Output.tested019
+NATIVE ProofBatch020 Disk26.Output.tested020
+NATIVE ProofBatch021 Disk26.Output.tested021
+NATIVE ProofBatch022 Disk26.Output.tested022
+NATIVE ProofBatch023 Disk26.Output.tested023
+NATIVE ProofBatch024 Disk26.Output.tested024
+NATIVE ProofBatch025 Disk26.Output.tested025
+NATIVE ProofBatch026 Disk26.Output.tested026
+NATIVE ProofBatch027 Disk26.Output.tested027
+NATIVE ProofBatch028 Disk26.Output.tested028
+NATIVE ProofBatch029 Disk26.Output.tested029
+NATIVE ProofBatch030 Disk26.Output.tested030
+NATIVE ProofBatch031 Disk26.Output.tested031
+NATIVE ProofBatch032 Disk26.Output.tested032
+NATIVE ProofBatch033 Disk26.Output.tested033
+NATIVE ProofBatch034 Disk26.Output.tested034
+NATIVE ProofBatch035 Disk26.Output.tested035
+NATIVE ProofBatch036 Disk26.Output.tested036
+NATIVE ProofBatch037 Disk26.Output.tested037
+NATIVE ProofBatch038 Disk26.Output.tested038
+NATIVE ProofBatch039 Disk26.Output.tested039
+NATIVE ProofBatch040 Disk26.Output.tested040
+NATIVE ProofBatch041 Disk26.Output.tested041
+NATIVE ProofBatch042 Disk26.Output.tested042
+NATIVE ProofBatch043 Disk26.Output.tested043
+NATIVE ProofBatch044 Disk26.Output.tested044
+NATIVE ProofBatch045 Disk26.Output.tested045
+NATIVE ProofBatch046 Disk26.Output.tested046
+NATIVE ProofBatch047 Disk26.Output.tested047
+NATIVE ProofBatch048 Disk26.Output.tested048
+NATIVE ProofBatch049 Disk26.Output.tested049
+NATIVE ProofBatch050 Disk26.Output.tested050
+NATIVE ProofBatch051 Disk26.Output.tested051
+NATIVE ProofBatch052 Disk26.Output.tested052
+NATIVE ProofBatch053 Disk26.Output.tested053
+NATIVE ProofBatch054 Disk26.Output.tested054
+NATIVE ProofBatch055 Disk26.Output.tested055
+NATIVE ProofBatch056 Disk26.Output.tested056
+NATIVE ProofBatch057 Disk26.Output.tested057
+NATIVE ProofBatch058 Disk26.Output.tested058
+NATIVE ProofBatch059 Disk26.Output.tested059
+NATIVE ProofBatch060 Disk26.Output.tested060
+NATIVE ProofBatch061 Disk26.Output.tested061
+NATIVE ProofBatch062 Disk26.Output.tested062
+NATIVE ProofBatch063 Disk26.Output.tested063
+NATIVE ProofBatch064 Disk26.Output.tested064
+NATIVE ProofBatch065 Disk26.Output.tested065
+NATIVE ProofBatch066 Disk26.Output.tested066
+NATIVE ProofBatch067 Disk26.Output.tested067
+NATIVE ProofBatch068 Disk26.Output.tested068
+NATIVE ProofBatch069 Disk26.Output.tested069
+NATIVE ProofBatch070 Disk26.Output.tested070
+NATIVE ProofBatch071 Disk26.Output.tested071
+NATIVE ProofBatch072 Disk26.Output.tested072
+NATIVE ProofBatch073 Disk26.Output.tested073
+NATIVE ProofBatch074 Disk26.Output.tested074
+NATIVE ProofBatch075 Disk26.Output.tested075
+NATIVE ProofBatch076 Disk26.Output.tested076
+NATIVE ProofBatch077 Disk26.Output.tested077
+NATIVE ProofBatch078 Disk26.Output.tested078
+NATIVE ProofBatch079 Disk26.Output.tested079
+NATIVE ProofBatch080 Disk26.Output.tested080
+NATIVE ProofBatch081 Disk26.Output.tested081
+NATIVE ProofBatch082 Disk26.Output.tested082
+NATIVE ProofBatch083 Disk26.Output.tested083
+NATIVE ProofBatch084 Disk26.Output.tested084
+NATIVE ProofBatch085 Disk26.Output.tested085
+NATIVE ProofBatch086 Disk26.Output.tested086
+NATIVE ProofBatch087 Disk26.Output.tested087
+NATIVE ProofBatch088 Disk26.Output.tested088
+NATIVE ProofBatch089 Disk26.Output.tested089
+NATIVE ProofBatch090 Disk26.Output.tested090
+NATIVE Recheck000 PowerDiagram.Trace.Chart.Recheck000_ok
+NATIVE Recheck001 PowerDiagram.Trace.Chart.Recheck001_ok
+NATIVE Recheck002 PowerDiagram.Trace.Chart.Recheck002_ok
+NATIVE Recheck003 PowerDiagram.Trace.Chart.Recheck003_ok
+NATIVE Recheck004 PowerDiagram.Trace.Chart.Recheck004_ok
+NATIVE Recheck005 PowerDiagram.Trace.Chart.Recheck005_ok
+NATIVE Recheck006 PowerDiagram.Trace.Chart.Recheck006_ok
+NATIVE Recheck007 PowerDiagram.Trace.Chart.Recheck007_ok
+NATIVE Recheck008 PowerDiagram.Trace.Chart.Recheck008_ok
+NATIVE Recheck009 PowerDiagram.Trace.Chart.Recheck009_ok
+NATIVE Recheck010 PowerDiagram.Trace.Chart.Recheck010_ok
+NATIVE Recheck011 PowerDiagram.Trace.Chart.Recheck011_ok
+NATIVE Recheck012 PowerDiagram.Trace.Chart.Recheck012_ok
+NATIVE Recheck013 PowerDiagram.Trace.Chart.Recheck013_ok
+NATIVE Recheck014 PowerDiagram.Trace.Chart.Recheck014_ok
+NATIVE Recheck015 PowerDiagram.Trace.Chart.Recheck015_ok
+NATIVE Recheck016 PowerDiagram.Trace.Chart.Recheck016_ok
+NATIVE Recheck017 PowerDiagram.Trace.Chart.Recheck017_ok
+NATIVE Recheck018 PowerDiagram.Trace.Chart.Recheck018_ok
+NATIVE Recheck019 PowerDiagram.Trace.Chart.Recheck019_ok
+NATIVE Recheck020 PowerDiagram.Trace.Chart.Recheck020_ok
+NATIVE Recheck021 PowerDiagram.Trace.Chart.Recheck021_ok
+NATIVE Recheck022 PowerDiagram.Trace.Chart.Recheck022_ok
+NATIVE Recheck023 PowerDiagram.Trace.Chart.Recheck023_ok
+NATIVE Recheck024 PowerDiagram.Trace.Chart.Recheck024_ok
+NATIVE Recheck025 PowerDiagram.Trace.Chart.Recheck025_ok
+NATIVE Recheck026 PowerDiagram.Trace.Chart.Recheck026_ok
+NATIVE Recheck027 PowerDiagram.Trace.Chart.Recheck027_ok
+NATIVE Recheck028 PowerDiagram.Trace.Chart.Recheck028_ok
+NATIVE Recheck029 PowerDiagram.Trace.Chart.Recheck029_ok
+NATIVE Recheck030 PowerDiagram.Trace.Chart.Recheck030_ok
+NATIVE Recheck031 PowerDiagram.Trace.Chart.Recheck031_ok
+NATIVE Recheck032 PowerDiagram.Trace.Chart.Recheck032_ok
+NATIVE Recheck033 PowerDiagram.Trace.Chart.Recheck033_ok
+NATIVE Recheck034 PowerDiagram.Trace.Chart.Recheck034_ok
+NATIVE Recheck035 PowerDiagram.Trace.Chart.Recheck035_ok
+NATIVE Recheck036 PowerDiagram.Trace.Chart.Recheck036_ok
+NATIVE Recheck037 PowerDiagram.Trace.Chart.Recheck037_ok
+NATIVE Recheck038 PowerDiagram.Trace.Chart.Recheck038_ok
+NATIVE Recheck039 PowerDiagram.Trace.Chart.Recheck039_ok
+NATIVE Recheck040 PowerDiagram.Trace.Chart.Recheck040_ok
+NATIVE Recheck041 PowerDiagram.Trace.Chart.Recheck041_ok
+NATIVE Recheck042 PowerDiagram.Trace.Chart.Recheck042_ok
+NATIVE Recheck043 PowerDiagram.Trace.Chart.Recheck043_ok
+NATIVE Recheck044 PowerDiagram.Trace.Chart.Recheck044_ok
+NATIVE Recheck045 PowerDiagram.Trace.Chart.Recheck045_ok
+NATIVE Recheck046 PowerDiagram.Trace.Chart.Recheck046_ok
+NATIVE Recheck047 PowerDiagram.Trace.Chart.Recheck047_ok
+NATIVE Recheck048 PowerDiagram.Trace.Chart.Recheck048_ok
+NATIVE Recheck049 PowerDiagram.Trace.Chart.Recheck049_ok
+NATIVE Recheck050 PowerDiagram.Trace.Chart.Recheck050_ok
+NATIVE Recheck051 PowerDiagram.Trace.Chart.Recheck051_ok
+NATIVE Recheck052 PowerDiagram.Trace.Chart.Recheck052_ok
+NATIVE Recheck053 PowerDiagram.Trace.Chart.Recheck053_ok
+NATIVE Recheck054 PowerDiagram.Trace.Chart.Recheck054_ok
+NATIVE Recheck055 PowerDiagram.Trace.Chart.Recheck055_ok
+NATIVE Recheck056 PowerDiagram.Trace.Chart.Recheck056_ok
+NATIVE Recheck057 PowerDiagram.Trace.Chart.Recheck057_ok
+NATIVE Recheck058 PowerDiagram.Trace.Chart.Recheck058_ok
+NATIVE Recheck059 PowerDiagram.Trace.Chart.Recheck059_ok
+NATIVE Recheck060 PowerDiagram.Trace.Chart.Recheck060_ok
+NATIVE Recheck061 PowerDiagram.Trace.Chart.Recheck061_ok
+NATIVE Recheck062 PowerDiagram.Trace.Chart.Recheck062_ok
+NATIVE Recheck063 PowerDiagram.Trace.Chart.Recheck063_ok
+NATIVE Recheck064 PowerDiagram.Trace.Chart.Recheck064_ok
+NATIVE Recheck065 PowerDiagram.Trace.Chart.Recheck065_ok
+NATIVE Recheck066 PowerDiagram.Trace.Chart.Recheck066_ok
+NATIVE Recheck067 PowerDiagram.Trace.Chart.Recheck067_ok
+NATIVE Recheck068 PowerDiagram.Trace.Chart.Recheck068_ok
+NATIVE Recheck069 PowerDiagram.Trace.Chart.Recheck069_ok
+NATIVE Recheck070 PowerDiagram.Trace.Chart.Recheck070_ok
+NATIVE Recheck071 PowerDiagram.Trace.Chart.Recheck071_ok
+NATIVE Recheck072 PowerDiagram.Trace.Chart.Recheck072_ok
+NATIVE Recheck073 PowerDiagram.Trace.Chart.Recheck073_ok
+NATIVE Recheck074 PowerDiagram.Trace.Chart.Recheck074_ok
+NATIVE Recheck075 PowerDiagram.Trace.Chart.Recheck075_ok
+NATIVE Recheck076 PowerDiagram.Trace.Chart.Recheck076_ok
+NATIVE Recheck077 PowerDiagram.Trace.Chart.Recheck077_ok
+NATIVE Recheck078 PowerDiagram.Trace.Chart.Recheck078_ok
+NATIVE Recheck079 PowerDiagram.Trace.Chart.Recheck079_ok
+NATIVE Recheck080 PowerDiagram.Trace.Chart.Recheck080_ok
+NATIVE Recheck081 PowerDiagram.Trace.Chart.Recheck081_ok
+NATIVE Recheck082 PowerDiagram.Trace.Chart.Recheck082_ok
+NATIVE Recheck083 PowerDiagram.Trace.Chart.Recheck083_ok
+NATIVE Recheck084 PowerDiagram.Trace.Chart.Recheck084_ok
+NATIVE Recheck085 PowerDiagram.Trace.Chart.Recheck085_ok
+NATIVE Recheck086 PowerDiagram.Trace.Chart.Recheck086_ok
+NATIVE Recheck087 PowerDiagram.Trace.Chart.Recheck087_ok
+NATIVE Recheck088 PowerDiagram.Trace.Chart.Recheck088_ok
+NATIVE Recheck089 PowerDiagram.Trace.Chart.Recheck089_ok
+NATIVE Recheck090 PowerDiagram.Trace.Chart.Recheck090_ok
+NATIVE Recheck091 PowerDiagram.Trace.Chart.Recheck091_ok
+NATIVE Recheck092 PowerDiagram.Trace.Chart.Recheck092_ok
+NATIVE Recheck093 PowerDiagram.Trace.Chart.Recheck093_ok
+NATIVE Recheck094 PowerDiagram.Trace.Chart.Recheck094_ok
+NATIVE Recheck095 PowerDiagram.Trace.Chart.Recheck095_ok
+NATIVE Recheck096 PowerDiagram.Trace.Chart.Recheck096_ok
+NATIVE Recheck097 PowerDiagram.Trace.Chart.Recheck097_ok
+NATIVE Recheck098 PowerDiagram.Trace.Chart.Recheck098_ok
+NATIVE Recheck099 PowerDiagram.Trace.Chart.Recheck099_ok
+NATIVE Recheck100 PowerDiagram.Trace.Chart.Recheck100_ok
+NATIVE Recheck101 PowerDiagram.Trace.Chart.Recheck101_ok
+NATIVE Recheck102 PowerDiagram.Trace.Chart.Recheck102_ok
+NATIVE Recheck103 PowerDiagram.Trace.Chart.Recheck103_ok
+NATIVE Recheck104 PowerDiagram.Trace.Chart.Recheck104_ok
+NATIVE Recheck105 PowerDiagram.Trace.Chart.Recheck105_ok
+NATIVE Recheck106 PowerDiagram.Trace.Chart.Recheck106_ok
+NATIVE Recheck107 PowerDiagram.Trace.Chart.Recheck107_ok
+NATIVE Recheck108 PowerDiagram.Trace.Chart.Recheck108_ok
+NATIVE Recheck109 PowerDiagram.Trace.Chart.Recheck109_ok
+NATIVE Recheck110 PowerDiagram.Trace.Chart.Recheck110_ok
+NATIVE Recheck111 PowerDiagram.Trace.Chart.Recheck111_ok
+NATIVE Recheck112 PowerDiagram.Trace.Chart.Recheck112_ok
+NATIVE Recheck113 PowerDiagram.Trace.Chart.Recheck113_ok
+NATIVE Recheck114 PowerDiagram.Trace.Chart.Recheck114_ok
+NATIVE Recheck115 PowerDiagram.Trace.Chart.Recheck115_ok
+NATIVE Recheck116 PowerDiagram.Trace.Chart.Recheck116_ok
+NATIVE Recheck117 PowerDiagram.Trace.Chart.Recheck117_ok
+NATIVE Recheck118 PowerDiagram.Trace.Chart.Recheck118_ok
+NATIVE Recheck119 PowerDiagram.Trace.Chart.Recheck119_ok
+NATIVE Recheck120 PowerDiagram.Trace.Chart.Recheck120_ok
+NATIVE Recheck121 PowerDiagram.Trace.Chart.Recheck121_ok
+NATIVE Recheck122 PowerDiagram.Trace.Chart.Recheck122_ok
+NATIVE RunBk00 PowerDiagram.Prices.Bk00.audited
+NATIVE RunBk01 PowerDiagram.Prices.Bk01.audited
+NATIVE RunBk02 PowerDiagram.Prices.Bk02.audited
+NATIVE RunBk03 PowerDiagram.Prices.Bk03.audited
+NATIVE RunBk04 PowerDiagram.Prices.Bk04.audited
+NATIVE RunBk05 PowerDiagram.Prices.Bk05.audited
+NATIVE RunBk06 PowerDiagram.Prices.Bk06.audited
+NATIVE RunBk07 PowerDiagram.Prices.Bk07.audited
+NATIVE RunBk08 PowerDiagram.Prices.Bk08.audited
+NATIVE RunBk09 PowerDiagram.Prices.Bk09.audited
+NATIVE RunBk10 PowerDiagram.Prices.Bk10.audited
+NATIVE RunBk11 PowerDiagram.Prices.Bk11.audited
+NATIVE RunBk12 PowerDiagram.Prices.Bk12.audited
+NATIVE RunBk13 PowerDiagram.Prices.Bk13.audited
+NATIVE RunBk14 PowerDiagram.Prices.Bk14.audited
+NATIVE RunBk15 PowerDiagram.Prices.Bk15.audited
+NATIVE RunBk16 PowerDiagram.Prices.Bk16.audited
+NATIVE TariffTables PowerDiagram.Prices.Tariff.second_table
+NATIVE TariffTables PowerDiagram.Prices.Tariff.first_table
+NATIVE TariffTables PowerDiagram.Prices.Tariff.third_table
+NATIVE VerifiedLinks Disk26.Output.links
+Native references 526
+'Disk26.current_optimal' depends on axioms: [propext, Classical.choice, Quot.sound, Lean.ofReduceBool]
