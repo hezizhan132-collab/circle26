@@ -1,13 +1,30 @@
-# Maximizing the sum of the radii of twenty-six disks in a square
+# Contact recovery and the optimum for twenty-six disks in a square
 
 **Mr.He** · PhD candidate, Department of Chemistry, Fudan University  
-Research preprint · 14 December 2026 · Lean 4.8.0
+Combined research preprint · 15 December 2026 · Lean 4.8.0
 
-[Read the paper](Circle26.pdf) · [Theorem statements and axiom reports](THEOREMS.txt) · [中文复核指南](VERIFICATION.zh-CN.md)
+**[Read the combined paper](CirclePacking.pdf)** · [LaTeX, vector figures and general Lean project](CirclePacking-source.zip) · [Full 26-disk Lean proof and data](https://github.com/hezizhan132-collab/circle26/releases/download/v1.0.0/Circle26-Lean.zip)
 
-**[Download the complete Lean proof](https://github.com/hezizhan132-collab/circle26/releases/download/v1.0.0/Circle26-Lean.zip)** (156 MiB) · [Release v1.0.0](https://github.com/hezizhan132-collab/circle26/releases/tag/v1.0.0) · [LaTeX source and numerical checks](Circle26-paper-and-checks.zip)
+The paper studies disks of freely chosen radii in a unit square. The general result shows that a suitably chosen maximum can be recovered from 3n contacts by two successive convex minimizations. For 26 disks the geometric classification and finite comparison establish the maximum and characterize equality.
 
-## Result
+| Pages | Contents |
+|---|---|
+| 1–2 | Packing diagram, reading guide and main theorem |
+| 3–9 | Recovery from contact lists, matching, two vertex cuts and a finite approximation |
+| 9–33 | Geometric coverage and the proof for 26 disks |
+| 34–35 | Appendix A. Two disks and examples with 6, 13 and 28 disks |
+| 36–41 | Appendices B–D. Quantitative stability and paths for 26 disks |
+| 42–49 | Appendices E–H, numerical certificates, verification instructions and references |
+
+For **6, 13 and 28 disks**, Appendix A reports one exact feasible sum per size. The accompanying Lean checks establish legality, positive radii, the printed sum and retention by the matching and direction tests. These entries are lower bounds. The global optimality and uniqueness result in this paper concerns **26 disks**. A shorter parent list for any other size requires a separate coverage proof.
+
+合订稿首页有可点击的目录。正文讨论通用筛选方法和 26 圆全局最优性。附录 A 集中给出其他圆数的例子。6、13、28 圆的数据是经 Lean 检验的可行下界。
+
+## Original 26-disk release
+
+[Original paper](Circle26.pdf) · [Release v1.0.0](https://github.com/hezizhan132-collab/circle26/releases/tag/v1.0.0) · [Theorem statements and axiom reports](THEOREMS.txt) · [Original LaTeX and numerical checks](Circle26-paper-and-checks.zip) · [中文复核指南](VERIFICATION.zh-CN.md)
+
+## The 26-disk theorem
 
 Place 26 disks in the unit square, with disjoint interiors. Both the centers and the radii can vary. The preprint gives a computer-assisted proof that the known packing specified by Table 6 maximizes the sum of the radii. Equality holds precisely up to relabeling and the eight symmetries of the square.
 
